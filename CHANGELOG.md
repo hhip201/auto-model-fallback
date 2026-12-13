@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The handoff file context now includes `git diff --stat HEAD` next to
+  `git status --short`, so a continuation that starts mid-edit knows which
+  files are already dirty and how much changed.
+
+### Fixed
+
+- `model_fallback_overflow_test` compares the provider's reported prompt
+  tokens with a local estimate and flags silent truncation even when the
+  request returns HTTP 200.
+
 ## [0.4.1] - 2026-12-13
 
 ### Fixed

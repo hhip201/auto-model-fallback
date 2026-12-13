@@ -283,12 +283,14 @@ export default Plugin.define({
           // file absent
         }
       }
-      const [log, status] = await Promise.all([
+      const [log, status, diff] = await Promise.all([
         git(directory, ["log", "-5", "--oneline"]),
         git(directory, ["status", "--short"]),
+        git(directory, ["diff", "--stat", "HEAD"]),
       ])
       if (log) sections.push(`### git log -5\n${truncate(log, 2_000)}`)
       if (status) sections.push(`### git status --short\n${truncate(status, 2_000)}`)
+      if (diff) sections.push(`### git diff --stat HEAD\n${truncate(diff, 2_000)}`)
       return { text: sections.join("\n\n"), files: found }
     }
 
@@ -1084,9 +1086,19 @@ export default Plugin.define({
             try {
               lastInfo = lastInfo ?? unwrap(await ctx.session.get({ sessionID }))
               const inputAfter = Number(lastInfo?.tokens?.input ?? 0)
-              lines.push(`tokens.input: ${inputBefore} → ${inputAfter} (+${inputAfter - inputBefore})`)
-              if (inputAfter - inputBefore < chars / 4) {
-                lines.push("warning: the provider compressed or truncated the filler; overflow was not forced")
+              const delta = inputAfter - inputBefore
+              lines.push(`tokens.input: ${inputBefore} → ${inputAfter} (+${delta})`)
+              // HTTP 200 is not proof the prompt arrived intact: compare the
+              // reported prompt tokens with a local estimate (~1 token/char
+              // for varied CJK) and flag a collapse.
+              const estimate = chars
+              lines.push(`local estimate: ~${estimate} tokens (${chars} chars)`)
+              if (delta < estimate / 2) {
+                lines.push(
+                  `warning: provider reported ${delta} prompt tokens for ~${estimate} estimated ` +
+                    `(${(delta / Math.max(1, estimate)).toFixed(2)} tok/char) - the prompt was compressed ` +
+                    `or truncated even though the request succeeded`,
+                )
               }
               lines.push(`tokens: ${JSON.stringify(lastInfo?.tokens ?? null)}`)
               lines.push(`outcome field: ${String(lastInfo?.outcome ?? "?")}`)
