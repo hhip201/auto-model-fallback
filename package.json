@@ -1,6 +1,6 @@
 {
   "name": "opencode-auto-model-fallback",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "OpenCode plugin that switches to another free model when the current one runs out of quota, tokens, context or auth. Includes a desktop panel with the fallback history.",
   "type": "module",
   "license": "MIT",
@@ -24,7 +24,7 @@
     "typescript"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19.0"
   },
   "publishConfig": {
     "access": "public"
@@ -43,7 +43,8 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite build --watch",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/report.test.ts"
   },
   "peerDependencies": {
     "@opencode/plugin": ">=2.0.0"
@@ -52,6 +53,7 @@
     "@opencode/plugin": "2.5.1",
     "@types/node": "^26.6.11",
     "solid-js": "^1.9.9",
+    "tsx": "^4.20.0",
     "typescript": "^5.9.0",
     "vite": "^7.0.0",
     "vite-plugin-solid": "^2.11.0"

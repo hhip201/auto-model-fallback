@@ -9,6 +9,7 @@ readable and safe to run inside a live OpenCode session.
 git clone https://github.com/hhip201/auto-model-fallback.git
 cd auto-model-fallback
 npm install
+npm test
 npm run typecheck
 npm run build
 ```
@@ -21,6 +22,7 @@ in OpenCode; config and `opencode.json` changes need a reload.
 | Path                     | Responsibility                                          |
 | ------------------------ | ------------------------------------------------------- |
 | `src/index.ts`           | Fallback engine, tools, `/fallback` command, RPC server |
+| `src/report.ts`          | `/fallback` report formatting (en/vi), range parsing    |
 | `src/rpc.ts`             | Typed RPC contract and history types (no dependencies)  |
 | `src/gui.tsx`            | Panel, menu item and command registration               |
 | `src/gui/HistoryPanel.tsx` | SolidJS panel UI                                      |
@@ -51,6 +53,7 @@ chore(deps): bump vite
 
 ## Pull request checklist
 
+- [ ] `npm test` passes
 - [ ] `npm run typecheck` passes
 - [ ] `npm run build` passes and `dist/` is updated when the GUI changed
 - [ ] Manual test in the OpenCode desktop app (panel + one fallback)

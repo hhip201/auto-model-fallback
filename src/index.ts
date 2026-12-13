@@ -20,7 +20,7 @@
 // Environment override: OC_FALLBACK_MODELS="provider/model,provider/model"
 //
 // Every switch/failure is appended to ~/.config/opencode/auto-model-fallback.history.jsonl
-// (override with OC_FALLBACK_HISTORY). The fallback-dashboard project reads this file.
+// (override with OC_FALLBACK_HISTORY).
 // In OpenCode, /fallback [24h|7d|30d|all] prints the same history as a chat report.
 
 import { Plugin } from "@opencode/plugin"
@@ -29,6 +29,7 @@ import { appendFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/pro
 import { homedir, tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { FallbackHistory, type HistoryRange } from "./rpc"
+import { historyCutoff, isHistoryRange, parseHistoryRange, renderHistoryReport, type Locale } from "./report"
 
 type ModelRef = { providerID: string; id: string }
 type Kind = "usage" | "context" | "auth"
@@ -43,6 +44,7 @@ interface FallbackConfig {
   notify: boolean
   autoResume: boolean
   overflowNewSession: boolean
+  locale: Locale
   debug: boolean
 }
 
@@ -56,10 +58,12 @@ const DEFAULTS: FallbackConfig = {
   notify: true,
   autoResume: false,
   overflowNewSession: false,
+  locale: "en",
   debug: false,
 }
 
 const PLUGIN_ID = "auto-model-fallback"
+const VERSION = "0.2.1"
 const EVENTS = ["session.retry.scheduled", "session.step.failed", "session.compaction.failed"] as const
 
 function unwrap(value: any): any {
@@ -121,114 +125,6 @@ async function readHistoryEvents(): Promise<any[]> {
   }
 }
 
-function parseHistoryRange(text: string): "24h" | "7d" | "30d" | "all" {
-  const value = text.trim().toLowerCase()
-  if (/\b24h\b|\b1d\b/.test(value)) return "24h"
-  if (/\b30d\b/.test(value)) return "30d"
-  if (/\ball\b|\btất cả\b|\btat ca\b/.test(value)) return "all"
-  return "7d"
-}
-
-function historyCutoff(range: HistoryRange): number | undefined {
-  const now = Date.now()
-  if (range === "24h") return now - 24 * 60 * 60 * 1000
-  if (range === "30d") return now - 30 * 24 * 60 * 60 * 1000
-  if (range === "7d") return now - 7 * 24 * 60 * 60 * 1000
-  return undefined
-}
-
-function isHistoryRange(value: unknown): value is HistoryRange {
-  return value === "24h" || value === "7d" || value === "30d" || value === "all"
-}
-
-function historyStamp(iso: string): string {
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return iso
-  const pad = (value: number) => String(value).padStart(2, "0")
-  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)} ${pad(date.getHours())}:${pad(date.getMinutes())}`
-}
-
-const HISTORY_EVENT_LABELS: Record<string, string> = {
-  switch: "Chuyển model",
-  continuation: "Session mới",
-  manual: "Thủ công",
-  failure: "Thất bại",
-}
-
-const HISTORY_KIND_LABELS: Record<string, string> = {
-  usage: "Hết quota",
-  context: "Đầy context",
-  auth: "Lỗi xác thực",
-}
-
-const HISTORY_REASON_LABELS: Record<string, string> = {
-  "hourly-cap": "Vượt giới hạn/giờ",
-  "no-candidate": "Không có model thay",
-  "continuation-failed": "Tạo session lỗi",
-  "switch-error": "Lỗi khi chuyển",
-}
-
-async function renderHistoryReport(range: "24h" | "7d" | "30d" | "all"): Promise<string> {
-  const now = Date.now()
-  const cutoff =
-    range === "24h"
-      ? now - 24 * 60 * 60 * 1000
-      : range === "30d"
-        ? now - 30 * 24 * 60 * 60 * 1000
-        : range === "all"
-          ? undefined
-          : now - 7 * 24 * 60 * 60 * 1000
-
-  const all = await readHistoryEvents()
-  const events = cutoff ? all.filter((event) => Date.parse(event.ts) >= cutoff) : all
-  const label = range === "24h" ? "24 giờ" : range === "30d" ? "30 ngày" : range === "all" ? "tất cả" : "7 ngày"
-
-  if (events.length === 0) {
-    return `**auto-model-fallback** — chưa có sự kiện nào trong ${label}.\nLog: \`${historyPath()}\``
-  }
-
-  const counts: Record<string, number> = { switch: 0, continuation: 0, manual: 0, failure: 0 }
-  const kinds: Record<string, number> = { usage: 0, context: 0, auth: 0 }
-  const targets = new Map<string, number>()
-  for (const event of events) {
-    if (counts[event.event] !== undefined) counts[event.event] += 1
-    if (kinds[event.kind] !== undefined) kinds[event.kind] += 1
-    if (event.event !== "failure" && event.to) targets.set(event.to, (targets.get(event.to) ?? 0) + 1)
-  }
-  const top = [...targets.entries()].sort((a, b) => b[1] - a[1])[0]
-
-  const lines = [
-    `**auto-model-fallback** — ${label} gần nhất`,
-    "",
-    `- Tổng: **${events.length}** sự kiện · ${counts.switch} chuyển model · ${counts.continuation} session mới · ${counts.manual} thủ công · ${counts.failure} thất bại`,
-    `- Lý do: ${kinds.usage} hết quota · ${kinds.context} đầy context · ${kinds.auth} lỗi xác thực`,
-    `- Model nhận nhiều nhất: ${top ? `${top[0]} (${top[1]} lần)` : "(chưa có)"}`,
-    "",
-    "| Thời gian | Sự kiện | Từ → Đến | Lý do |",
-    "|---|---|---|---|",
-  ]
-
-  const recent = [...events].sort((a, b) => Date.parse(b.ts) - Date.parse(a.ts)).slice(0, 10)
-  for (const event of recent) {
-    const stamp = historyStamp(event.ts)
-    const name = HISTORY_EVENT_LABELS[event.event] ?? event.event
-    const flow =
-      event.event === "continuation"
-        ? `${event.from ?? "?"} → session mới ${String(event.continuationSessionID ?? "?").slice(0, 12)}…`
-        : event.event === "failure"
-          ? `${event.from ?? "?"} → (không chuyển được)`
-          : `${event.from ?? "?"} → ${event.to ?? "?"}`
-    const reason =
-      event.event === "failure"
-        ? `${HISTORY_REASON_LABELS[event.reason] ?? event.reason ?? "Không rõ"}${event.error ? ` — ${String(event.error).replace(/\s+/g, " ").slice(0, 80)}` : ""}`
-        : (HISTORY_KIND_LABELS[event.kind] ?? event.kind ?? "—")
-    lines.push(`| ${stamp} | ${name}${event.simulated ? " (mô phỏng)" : ""} | ${flow} | ${reason} |`)
-  }
-
-  if (events.length > recent.length) lines.push("", `_Hiển thị ${recent.length}/${events.length} sự kiện gần nhất._`)
-  lines.push("", `_Log: \`${historyPath()}\` · dùng \`/fallback 24h|7d|30d|all\` để đổi khoảng thời gian._`)
-  return lines.join("\n")
-}
 
 async function loadConfig(): Promise<FallbackConfig> {
   const config: FallbackConfig = { ...DEFAULTS }
@@ -243,9 +139,12 @@ async function loadConfig(): Promise<FallbackConfig> {
     }
     if (Number.isFinite(parsed.maxSwitchesPerHour)) config.maxSwitchesPerHour = Math.max(1, parsed.maxSwitchesPerHour)
     if (Number.isFinite(parsed.cooldownMinutes)) config.cooldownMinutes = Math.max(0, parsed.cooldownMinutes)
+    if (parsed.locale === "en" || parsed.locale === "vi") config.locale = parsed.locale
   } catch {
     // no config file: defaults are fine
   }
+  const envLocale = process.env.OC_FALLBACK_LOCALE
+  if (envLocale === "en" || envLocale === "vi") config.locale = envLocale
   const envModels = process.env.OC_FALLBACK_MODELS
   if (envModels) {
     config.models = envModels
@@ -860,7 +759,7 @@ export default Plugin.define({
             current = undefined
           }
           const lines = [
-            `${PLUGIN_ID} v1`,
+            `${PLUGIN_ID} v${VERSION}`,
             `current session model: ${refKey(current) || "(unknown)"}`,
             `config: ${configPath()}`,
             `history: ${historyPath()}`,
@@ -1406,7 +1305,7 @@ export default Plugin.define({
           "Show auto-model-fallback history in chat. Usage: /fallback [24h|7d|30d|all] (default 7d).",
         execute: async (input) => {
           const range = parseHistoryRange(input?.prompt?.text ?? "")
-          const report = await renderHistoryReport(range)
+          const report = renderHistoryReport(range, config.locale, await readHistoryEvents(), historyPath())
           await ctx.session.synthetic({
             sessionID: input.sessionID,
             text: report,

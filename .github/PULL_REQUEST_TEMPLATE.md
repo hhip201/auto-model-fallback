@@ -12,6 +12,7 @@
 
 ## Checklist
 
+- [ ] `npm test` passes
 - [ ] `npm run typecheck` passes
 - [ ] `npm run build` passes (and `dist/` updated if the GUI changed)
 - [ ] Tested manually in the OpenCode desktop app

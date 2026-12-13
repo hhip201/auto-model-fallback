@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-13
+
+### Added
+
+- `locale` option (`"en"` | `"vi"`) for the `/fallback` chat report; defaults to English.
+- Unit tests for the report formatter and range parsing, wired into CI.
+
+### Fixed
+
+- `model_fallback_status` reported a hard-coded version instead of the package version.
+- `/fallback tất cả` (and `tat ca`) did not select the "all" range because of a regex word-boundary bug.
+- `engines.node` now matches Vite's real requirement (`>=20.19.0`).
+- Removed an internal project reference from the source comments.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added

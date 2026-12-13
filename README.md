@@ -49,7 +49,7 @@ stopped instead of asking you to re-explain everything.
 
 ## Install
 
-> Requires **OpenCode 2.x** (desktop app recommended for the panel) and Node 20+.
+> Requires **OpenCode 2.x** (desktop app recommended for the panel) and Node **20.19+**.
 
 ### From source (available today)
 
@@ -107,7 +107,8 @@ Create `~/.config/opencode/auto-model-fallback.json` (all keys optional):
   "maxSwitchesPerHour": 8,
   "autoResume": true,
   "overflowNewSession": true,
-  "notify": true
+  "notify": true,
+  "locale": "en"
 }
 ```
 
@@ -133,6 +134,7 @@ Config file: `~/.config/opencode/auto-model-fallback.json`
 | `notify`              | `boolean`  | `true`  | Show a chat notice when the session switches models.                        |
 | `autoResume`          | `boolean`  | `false` | Re-send the failed turn after a usage-limit switch.                         |
 | `overflowNewSession`  | `boolean`  | `false` | Start a continuation session when the context window is full.               |
+| `locale`              | `"en" \| "vi"` | `"en"` | Language of the `/fallback` chat report. The desktop panel follows the app language. |
 | `debug`               | `boolean`  | `false` | Append extra diagnostics to the history file.                               |
 
 ## Tools
@@ -239,6 +241,7 @@ panel. No prompts, credentials or file contents are written to history.
 
 ```bash
 npm install
+npm test            # node:test suite via tsx
 npm run typecheck   # tsc --noEmit
 npm run build       # vite build -> dist/gui-experimental.cjs
 npm run dev         # rebuild the GUI on change
@@ -249,10 +252,13 @@ Layout:
 ```
 src/
   index.ts            fallback engine, tools, command, RPC registration
+  report.ts           /fallback report formatting (en/vi) and range parsing
   rpc.ts              typed RPC contract + history types
   gui.tsx             panel / menu / command entry
   gui/HistoryPanel.tsx SolidJS panel
   gui/styles.css      panel styling
+test/
+  report.test.ts      report and range-parsing tests
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the PR workflow.
