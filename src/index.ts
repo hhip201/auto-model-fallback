@@ -1024,9 +1024,18 @@ export default Plugin.define({
             lines.push(`model before: ${before}`)
             lines.push(`filler: ${chars} chars (~${Math.round(chars / 1000)}k tokens)`)
 
+            // A single repeated character compresses to a few tokens under BPE,
+            // so it can never overflow a 200k window. Use varied CJK instead.
+            let seed = 0x2f6e2b1
+            const filler: string[] = []
+            for (let i = 0; i < chars; i++) {
+              seed = (seed * 1664525 + 1013904223) >>> 0
+              filler.push(String.fromCharCode(0x4e00 + (seed % 0x5000)))
+            }
+
             // Fire and detach: prompt() may resolve on enqueue, so completion must be polled.
             void ctx.session
-              .prompt({ sessionID, text: "的".repeat(chars) })
+              .prompt({ sessionID, text: filler.join("") })
               .then(() => {
                 settled = "resolved"
               })
@@ -1056,8 +1065,9 @@ export default Plugin.define({
               if (after !== before) break
               const idle = Number(lastInfo?.time?.idle ?? 0)
               const busy = Number(lastInfo?.time?.busy ?? 0)
-              const inputNow = Number(lastInfo?.tokens?.input ?? 0)
-              if (inputNow > 0 || (idle > startIdle && idle >= busy)) {
+              // Only stop when the turn is genuinely idle: deleting the session
+              // while the provider is still working loses the error we want.
+              if (idle > startIdle && idle >= busy) {
                 finished = true
                 break
               }
@@ -1075,6 +1085,9 @@ export default Plugin.define({
               lastInfo = lastInfo ?? unwrap(await ctx.session.get({ sessionID }))
               const inputAfter = Number(lastInfo?.tokens?.input ?? 0)
               lines.push(`tokens.input: ${inputBefore} → ${inputAfter} (+${inputAfter - inputBefore})`)
+              if (inputAfter - inputBefore < chars / 4) {
+                lines.push("warning: the provider compressed or truncated the filler; overflow was not forced")
+              }
               lines.push(`tokens: ${JSON.stringify(lastInfo?.tokens ?? null)}`)
               lines.push(`outcome field: ${String(lastInfo?.outcome ?? "?")}`)
             } catch {
