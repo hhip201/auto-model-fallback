@@ -1,6 +1,6 @@
 {
   "name": "opencode-auto-model-fallback",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "OpenCode plugin that switches to another free model when the current one runs out of quota, tokens, context or auth. Includes a desktop panel with the fallback history.",
   "type": "module",
   "license": "MIT",

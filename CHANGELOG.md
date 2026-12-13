@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-13
+
+### Fixed
+
+- `model_fallback_overflow_test` now sends varied CJK filler: a single
+  repeated character compresses to a few thousand tokens under BPE, so it could
+  never overflow a 200k window. The test also waits for the session to be idle
+  before cleanup, and warns when the provider truncates the filler instead of
+  reporting a real context error.
+
 ## [0.4.0] - 2026-12-13
 
 ### Added
