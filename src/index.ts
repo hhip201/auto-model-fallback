@@ -30,56 +30,26 @@ import { homedir, tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { FallbackHistory, type HistoryRange } from "./rpc"
 import { historyCutoff, isHistoryRange, parseHistoryRange, renderHistoryReport, type Locale } from "./report"
-
-type ModelRef = { providerID: string; id: string }
-type Kind = "usage" | "context" | "auth"
-
-interface FallbackConfig {
-  models: string[]
-  ignoreProviders: string[]
-  includePaid: boolean
-  includeAutoProviders: boolean
-  maxSwitchesPerHour: number
-  cooldownMinutes: number
-  notify: boolean
-  autoResume: boolean
-  overflowNewSession: boolean
-  locale: Locale
-  debug: boolean
-}
-
-const DEFAULTS: FallbackConfig = {
-  models: [],
-  ignoreProviders: [],
-  includePaid: false,
-  includeAutoProviders: false,
-  maxSwitchesPerHour: 8,
-  cooldownMinutes: 10,
-  notify: true,
-  autoResume: false,
-  overflowNewSession: false,
-  locale: "en",
-  debug: false,
-}
+import {
+  DEFAULTS,
+  classify,
+  hasBiggerContext as hasLargerContext,
+  parseRef,
+  pickModel,
+  refKey,
+  usable,
+  type FallbackConfig,
+  type Kind,
+  type ModelRef,
+} from "./engine"
 
 const PLUGIN_ID = "auto-model-fallback"
-const VERSION = "0.2.1"
+const VERSION = "0.3.0"
 const EVENTS = ["session.retry.scheduled", "session.step.failed", "session.compaction.failed"] as const
 
 function unwrap(value: any): any {
   if (value && typeof value === "object" && "data" in value) return value.data
   return value
-}
-
-function refKey(model: ModelRef | undefined): string {
-  if (!model) return ""
-  return `${model.providerID}/${model.id}`
-}
-
-function parseRef(value: string): ModelRef | undefined {
-  const slash = value.indexOf("/")
-  if (slash <= 0 || slash === value.length - 1) return undefined
-  return { providerID: value.slice(0, slash), id: value.slice(slash + 1) }
 }
 
 function configPath(): string {
@@ -153,75 +123,6 @@ async function loadConfig(): Promise<FallbackConfig> {
       .filter(Boolean)
   }
   return config
-}
-
-function isFree(model: any): boolean {
-  const cost = model?.cost
-  if (!Array.isArray(cost) || cost.length === 0) return false
-  return cost.every(
-    (tier: any) =>
-      !tier?.input &&
-      !tier?.output &&
-      (!tier?.cache || (!tier.cache.read && !tier.cache.write)),
-  )
-}
-
-const ROUTER_OR_NON_CHAT =
-  /(^|\/)(auto|router|chat)$|\/(embed|embedding|rerank|moderation|whisper|tts|audio|image|vision-only)(\/|$)/i
-
-function usable(
-  model: any,
-  config: FallbackConfig,
-  allowedProviders?: Set<string>,
-  explicit?: Set<string>,
-): boolean {
-  if (!model || typeof model.providerID !== "string" || typeof model.id !== "string") return false
-  if (model.enabled === false) return false
-  if (model.status === "deprecated") return false
-  const key = `${model.providerID}/${model.id}`
-  const pinned = explicit?.has(key) === true
-  if (!pinned) {
-    if (config.ignoreProviders.includes(model.providerID)) return false
-    if (allowedProviders && !allowedProviders.has(model.providerID)) return false
-  }
-  if (model.type !== undefined && model.type !== "chat") return false
-  if (model.capabilities?.tools !== true) return false
-  if (!pinned && ROUTER_OR_NON_CHAT.test(model.id)) return false
-  if (!pinned && !config.includePaid && !isFree(model)) return false
-  return true
-}
-
-function classify(error: any): Kind | undefined {
-  if (!error || typeof error !== "object") return undefined
-  const status = Number(error.status)
-  const type = String(error.type || "")
-  const text = `${type} ${String(error.message || "")} ${String(error.response?.body || "")}`.toLowerCase()
-
-  if (
-    /context.{0,30}(length|limit|window)|too many tokens|maximum context|prompt is too long|token limit|exceeds.{0,30}context|string_above_max_length|context_overflow/.test(
-      text,
-    )
-  ) {
-    return "context"
-  }
-  if (
-    status === 401 ||
-    status === 403 ||
-    /authentication|unauthorized|forbidden|invalid api key|no api key|missing api key|no credential|not configured|api key not valid/.test(
-      text,
-    )
-  ) {
-    return "auth"
-  }
-  if (
-    status === 429 ||
-    /rate.?limit|quota|insufficient|credit|balance|usage.?limit|free.?limit|budget.?limit|too many requests|limit exceeded|exceeded.{0,20}limit|payment required|billing/.test(
-      text,
-    )
-  ) {
-    return "usage"
-  }
-  return undefined
 }
 
 export default Plugin.define({
@@ -310,73 +211,14 @@ export default Plugin.define({
 
     async function chooseNext(current: ModelRef | undefined, kind: Kind): Promise<ModelRef | undefined> {
       const models = await listModels()
-      const now = Date.now()
-      const explicit = config.models
-        .map(parseRef)
-        .filter((m): m is ModelRef => m !== undefined)
-
-      const explicitIndex = new Map(explicit.map((m, i) => [`${m.providerID}/${m.id}`, i]))
-      const explicitSet = new Set(explicitIndex.keys())
-      const currentKey = refKey(current)
-      const currentModel = models.find((m) => refKey(m) === currentKey)
-      const currentContext = Number(currentModel?.limit?.context ?? 0)
       const allowed = await allowedProviders()
-
-      const candidates = models
-        .filter((m) => usable(m, config, allowed, explicitSet))
-        .filter((m) => refKey(m) !== currentKey)
-        .filter((m) => (cooldownUntil.get(refKey(m)) ?? 0) <= now)
-        .filter((m) => (kind === "context" && currentContext > 0 ? Number(m?.limit?.context ?? 0) > currentContext : true))
-        .map((m) => {
-          const key = refKey(m)
-          const context = Number(m?.limit?.context ?? 0)
-          return {
-            model: { providerID: m.providerID, id: m.id } as ModelRef,
-            key,
-            explicit: explicitIndex.has(key) ? explicitIndex.get(key)! : Number.MAX_SAFE_INTEGER,
-            sameProvider: m.providerID === current?.providerID ? 1 : 0,
-            context,
-            name: String(m?.name ?? key),
-          }
-        })
-        .sort((a, b) => {
-          if (a.explicit !== b.explicit) return a.explicit - b.explicit
-          // For context overflow the bigger window wins regardless of provider.
-          if (kind === "context" && a.context !== b.context) return b.context - a.context
-          // Auth failures are usually provider-wide, so move to another provider first.
-          if (kind === "auth" && a.sameProvider !== b.sameProvider) return a.sameProvider - b.sameProvider
-          // Otherwise stay on the current provider first: it is known to be authenticated.
-          if (a.sameProvider !== b.sameProvider) return b.sameProvider - a.sameProvider
-          if (a.context !== b.context) return b.context - a.context
-          return a.name.localeCompare(b.name)
-        })
-
-      if (kind === "context" && candidates.length === 0) {
-        // No larger window available: fall back to any usable free model.
-        return chooseNext(current, "usage")
-      }
-      return candidates[0]?.model
+      return pickModel(models, current, kind, config, allowed, cooldownUntil, Date.now())
     }
 
     async function hasBiggerContext(current: ModelRef | undefined): Promise<boolean> {
-      if (!current) return false
       const models = await listModels()
       const allowed = await allowedProviders()
-      const pinned = new Set(
-        config.models
-          .map(parseRef)
-          .filter((m): m is ModelRef => m !== undefined)
-          .map((m) => `${m.providerID}/${m.id}`),
-      )
-      const currentModel = models.find((m) => refKey(m) === refKey(current))
-      const size = Number(currentModel?.limit?.context ?? 0)
-      if (!size) return false
-      return models.some(
-        (m) =>
-          refKey(m) !== refKey(current) &&
-          usable(m, config, allowed, pinned) &&
-          Number(m?.limit?.context ?? 0) > size,
-      )
+      return hasLargerContext(models, current, config, allowed, cooldownUntil, Date.now())
     }
 
     function collectText(value: any, out: string[], depth = 0) {

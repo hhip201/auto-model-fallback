@@ -6,6 +6,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-13
+
+### Added
+
+- Engine unit tests covering error classification, free/paid eligibility,
+  pinned priority, cooldowns, provider affinity and context-window ranking.
+  TypeScript now type-checks `test/` alongside `src/`.
+
+### Changed
+
+- Extracted the pure selection logic from `src/index.ts` into `src/engine.ts`:
+  `classify`, `isFree`, `usable`, `rankCandidates`, `pickModel` and
+  `hasBiggerContext`. No behaviour change beyond the fix below; the module is
+  now testable without an OpenCode context.
+
+### Fixed
+
+- A context overflow no longer counts a bigger model that is cooling down as a
+  reason to switch. Previously this produced a pointless switch attempt before
+  creating the continuation session.
+
 ## [0.2.1] - 2026-12-13
 
 ### Added

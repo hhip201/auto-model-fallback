@@ -251,13 +251,15 @@ Layout:
 
 ```
 src/
-  index.ts            fallback engine, tools, command, RPC registration
+  index.ts            plugin wiring: events, tools, command, handoff and RPC
+  engine.ts           pure error classification, eligibility and candidate ranking
   report.ts           /fallback report formatting (en/vi) and range parsing
   rpc.ts              typed RPC contract + history types
   gui.tsx             panel / menu / command entry
   gui/HistoryPanel.tsx SolidJS panel
   gui/styles.css      panel styling
 test/
+  engine.test.ts      classification, eligibility, ranking and context tests
   report.test.ts      report and range-parsing tests
 ```
 
