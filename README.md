@@ -13,6 +13,8 @@
 
 [Features](#features) · [Install](#install) · [Configuration](#configuration) · [Tools](#tools) · [How it works](#how-it-works) · [Panel](#desktop-panel) · [Contributing](CONTRIBUTING.md)
 
+`npm i -D opencode-auto-model-fallback`
+
 </div>
 
 ---

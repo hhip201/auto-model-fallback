@@ -7,104 +7,111 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; }
   body {
-    background: #0a0f1e;
-    font-family: "Segoe UI", ui-sans-serif, -apple-system, Roboto, Helvetica, Arial, sans-serif;
-    color: #f8fafc;
+    background: #0a0d12;
+    font-family: "Segoe UI", ui-sans-serif, system-ui, -apple-system, Helvetica, Arial, sans-serif;
+    color: #f2f4f7;
   }
   .bg {
     position: absolute; inset: 0;
-    background:
-      radial-gradient(ellipse 900px 700px at 88% 12%, rgba(110,168,254,.22), transparent 60%),
-      radial-gradient(ellipse 700px 600px at 10% 100%, rgba(167,139,250,.12), transparent 60%),
-      linear-gradient(135deg, #0a0f1e 0%, #0e1730 55%, #101d3d 100%);
+    background: linear-gradient(180deg, #0c0f15 0%, #090b10 100%);
   }
-  .grid {
-    position: absolute; inset: 0;
-    background-image:
-      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
-    background-size: 40px 40px;
-    -webkit-mask-image: linear-gradient(to bottom, black, transparent 85%);
-    mask-image: linear-gradient(to bottom, black, transparent 85%);
-  }
-  .wrap { position: relative; display: flex; height: 640px; padding: 48px 64px; }
-  .left { width: 660px; display: flex; flex-direction: column; }
-  .glyph { margin-bottom: 26px; }
+  .wrap { position: relative; display: flex; height: 640px; padding: 64px 72px; }
+  .left { width: 600px; display: flex; flex-direction: column; }
   .eyebrow {
-    font-size: 14px; font-weight: 700; letter-spacing: 3px;
-    color: #6ea8fe; text-transform: uppercase; margin-bottom: 14px;
+    font-family: "Cascadia Code", Consolas, ui-monospace, monospace;
+    font-size: 14px; letter-spacing: 3.4px; color: #68727f;
+    text-transform: uppercase; margin-bottom: 22px;
   }
   h1 {
-    font-size: 57px; line-height: 1.02; letter-spacing: -1.8px;
-    font-weight: 750; margin: 0 0 18px;
+    font-size: 54px; line-height: 1.04; letter-spacing: -1.8px;
+    font-weight: 700; margin: 0 0 22px;
   }
-  .tagline { font-size: 21px; line-height: 1.5; color: #9fb0d0; max-width: 530px; margin: 0 0 26px; }
-  .features { display: flex; flex-direction: column; gap: 11px; font-size: 17px; color: #cbd5e1; }
+  .tagline { font-size: 22px; line-height: 1.5; color: #98a2b0; max-width: 520px; margin: 0 0 30px; }
+  .features { display: flex; flex-direction: column; gap: 13px; font-size: 17px; color: #cbd5e1; }
   .feature { display: flex; align-items: center; gap: 12px; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 12px currentColor; flex: none; }
-  .amber { background: #fbbf24; color: #fbbf24; }
-  .blue { background: #6ea8fe; color: #6ea8fe; }
-  .violet { background: #a78bfa; color: #a78bfa; }
-  .repo { margin-top: auto; font-size: 15px; color: #7c8db0; letter-spacing: .2px; }
-  .repo b { color: #cbd5e1; font-weight: 600; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .amber { background: #fbbf24; }
+  .blue { background: #6ea8fe; }
+  .green { background: #4ade80; }
   .install {
-    margin-top: 26px; align-self: flex-start;
-    display: inline-flex; align-items: center; gap: 10px;
-    padding: 12px 18px; border-radius: 10px;
-    background: rgba(110,168,254,.08);
-    border: 1px solid rgba(110,168,254,.28);
+    margin-top: 30px; align-self: flex-start;
+    padding: 11px 16px; border-radius: 9px;
+    background: rgba(110,168,254,.07);
+    border: 1px solid rgba(110,168,254,.24);
     font-family: "Cascadia Code", Consolas, ui-monospace, monospace;
-    font-size: 16px; color: #cbd5e1;
+    font-size: 15px; color: #cbd5e1;
   }
   .install .prompt { color: #6ea8fe; font-weight: 700; }
-  .right { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
-  .glow {
-    position: absolute; width: 540px; height: 540px; right: -70px; top: 50%;
-    transform: translateY(-50%);
-    background: radial-gradient(circle, rgba(110,168,254,.32), transparent 65%);
-    filter: blur(18px);
+  .repo {
+    margin-top: auto;
+    font-family: "Cascadia Code", Consolas, ui-monospace, monospace;
+    font-size: 14px; color: #59626e; letter-spacing: .2px;
   }
-  .shot {
-    position: relative; height: 536px; border-radius: 18px; overflow: hidden;
-    border: 1px solid rgba(255,255,255,.14);
-    box-shadow: 0 40px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.4);
+  .right { flex: 1; display: flex; align-items: center; justify-content: center; }
+  .card {
+    width: 476px; border-radius: 14px; overflow: hidden;
+    background: #0e1219; border: 1px solid #232a34;
+    box-shadow: 0 30px 70px rgba(0,0,0,.45);
   }
-  .shot img { display: block; height: 536px; width: auto; }
+  .bar {
+    height: 42px; display: flex; align-items: center; gap: 8px;
+    padding: 0 18px; background: #11161e; border-bottom: 1px solid #232a34;
+  }
+  .circle { width: 9px; height: 9px; border-radius: 50%; background: #3a4250; }
+  .bar span {
+    margin-left: 10px;
+    font-family: "Cascadia Code", Consolas, ui-monospace, monospace;
+    font-size: 13px; color: #68727f;
+  }
+  .term {
+    padding: 26px 26px 30px;
+    font-family: "Cascadia Code", Consolas, ui-monospace, monospace;
+    font-size: 15.5px; line-height: 2.05;
+  }
+  .row { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+  .kd { color: #7d8794; }
+  .muted { color: #7d8794; }
+  .name { color: #c7cfda; }
+  .warn { color: #fbbf24; }
+  .act { color: #6ea8fe; }
+  .ok { color: #9fb0c4; }
+  .target { color: #e6ebf2; }
+  .foot {
+    margin-top: 14px; padding-top: 18px;
+    border-top: 1px dashed #232a34;
+    color: #4c5561; font-size: 14px;
+  }
 </style>
 </head>
 <body>
   <div class="bg"></div>
-  <div class="grid"></div>
   <div class="wrap">
     <div class="left">
-      <svg class="glyph" width="150" height="96" viewBox="0 0 150 96" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#fbbf24" />
-            <stop offset="50%" stop-color="#6ea8fe" />
-            <stop offset="100%" stop-color="#a78bfa" />
-          </linearGradient>
-        </defs>
-        <path d="M0 50 C 34 50, 34 10, 68 10" stroke="url(#accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 8" />
-        <path d="M68 10 C 102 10, 102 86, 136 86" stroke="url(#accent)" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 8" />
-        <circle cx="0" cy="50" r="9" fill="#0a0f1e" stroke="#fbbf24" stroke-width="4" />
-        <circle cx="68" cy="10" r="9" fill="#0a0f1e" stroke="#6ea8fe" stroke-width="4" />
-        <circle cx="136" cy="86" r="9" fill="#0a0f1e" stroke="#a78bfa" stroke-width="4" />
-      </svg>
       <div class="eyebrow">OpenCode plugin</div>
       <h1>auto-model-fallback</h1>
-      <p class="tagline">Keep working when a free model runs out of quota, context or auth.</p>
+      <p class="tagline">Keep working when a free model hits its limit.</p>
       <div class="features">
         <div class="feature"><span class="dot amber"></span>Free-first ranking with pinned priority</div>
         <div class="feature"><span class="dot blue"></span>Context overflow &rarr; continuation + handoff</div>
-        <div class="feature"><span class="dot violet"></span>Native desktop panel with full history</div>
+        <div class="feature"><span class="dot green"></span>Native desktop panel with full history</div>
       </div>
       <div class="install"><span class="prompt">$</span> npm i -D opencode-auto-model-fallback</div>
-      <div class="repo"><b>github.com/hhip201/auto-model-fallback</b></div>
+      <div class="repo">github.com/hhip201/auto-model-fallback</div>
     </div>
     <div class="right">
-      <div class="glow"></div>
-      <div class="shot"><img src="panel.png" alt="Fallback history panel" /></div>
+      <div class="card">
+        <div class="bar">
+          <div class="circle"></div><div class="circle"></div><div class="circle"></div>
+          <span>opencode</span>
+        </div>
+        <div class="term">
+          <div class="kd">$ opencode</div>
+          <div class="row"><span class="dot amber"></span><span class="name">flint-v1.1-free</span><span class="warn">quota reached</span></div>
+          <div class="row"><span class="dot blue"></span><span class="act">switch</span><span class="muted">-&gt;</span><span class="target">subq-savant-1.4-free</span></div>
+          <div class="row"><span class="dot green"></span><span class="ok">session resumed</span></div>
+          <div class="foot">context full? continuation + handoff</div>
+        </div>
+      </div>
     </div>
   </div>
 </body>
