@@ -50,7 +50,7 @@ import {
 } from "./handoff"
 
 const PLUGIN_ID = "auto-model-fallback"
-const VERSION = "0.4.1"
+const VERSION = "0.4.2"
 const EVENTS = ["session.retry.scheduled", "session.step.failed", "session.compaction.failed"] as const
 
 function unwrap(value: any): any {

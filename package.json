@@ -1,6 +1,6 @@
 {
   "name": "opencode-auto-model-fallback",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Keep working when a free model hits its limit: OpenCode auto-switches models, continues overflowed sessions with a handoff, and ships a native history panel.",
   "type": "module",
   "license": "MIT",
