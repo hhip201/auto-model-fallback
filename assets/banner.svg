@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="auto-model-fallback">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0a0f1e"/>
+      <stop offset="55%" stop-color="#0e1730"/>
+      <stop offset="100%" stop-color="#101d3d"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="50%" stop-color="#6ea8fe"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.82" cy="0.18" r="0.65">
+      <stop offset="0%" stop-color="#6ea8fe" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#6ea8fe" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="360" fill="url(#bg)"/>
+  <rect width="1280" height="360" fill="url(#grid)"/>
+  <rect width="1280" height="360" fill="url(#glow)"/>
+
+  <!-- connection glyph -->
+  <g transform="translate(96 92)" fill="none" stroke="url(#accent)" stroke-width="3" stroke-linecap="round">
+    <path d="M0 46 C 34 46, 34 6, 68 6" stroke-dasharray="6 8"/>
+    <path d="M68 6 C 102 6, 102 86, 136 86" stroke-dasharray="6 8"/>
+  </g>
+  <g transform="translate(96 92)">
+    <circle cx="0" cy="46" r="9" fill="#0a0f1e" stroke="#fbbf24" stroke-width="4"/>
+    <circle cx="68" cy="6" r="9" fill="#0a0f1e" stroke="#6ea8fe" stroke-width="4"/>
+    <circle cx="136" cy="86" r="9" fill="#0a0f1e" stroke="#a78bfa" stroke-width="4"/>
+  </g>
+
+  <text x="96" y="250" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="62" font-weight="750" fill="#f8fafc" letter-spacing="-1.5">auto-model-fallback</text>
+  <text x="99" y="294" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" fill="#9fb0d0">Keep working when a free model runs out of quota, context or auth.</text>
+
+  <g font-family="ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="600">
+    <g transform="translate(900 240)">
+      <rect width="112" height="34" rx="17" fill="#fbbf24" fill-opacity="0.12" stroke="#fbbf24" stroke-opacity="0.45"/>
+      <text x="56" y="22" text-anchor="middle" fill="#fbbf24">quota</text>
+    </g>
+    <g transform="translate(1024 240)">
+      <rect width="126" height="34" rx="17" fill="#6ea8fe" fill-opacity="0.12" stroke="#6ea8fe" stroke-opacity="0.45"/>
+      <text x="63" y="22" text-anchor="middle" fill="#6ea8fe">context</text>
+    </g>
+    <g transform="translate(900 286)">
+      <rect width="112" height="34" rx="17" fill="#f87171" fill-opacity="0.12" stroke="#f87171" stroke-opacity="0.45"/>
+      <text x="56" y="22" text-anchor="middle" fill="#f87171">auth</text>
+    </g>
+    <g transform="translate(1024 286)">
+      <rect width="126" height="34" rx="17" fill="#94a3b8" fill-opacity="0.12" stroke="#94a3b8" stroke-opacity="0.45"/>
+      <text x="63" y="22" text-anchor="middle" fill="#cbd5e1">exhaustion</text>
+    </g>
+  </g>
+</svg>

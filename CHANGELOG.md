@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.2.0] - 2026-12-13
+
+### Added
+
+- Automatic fallback on usage limits, context exhaustion and auth failures.
+- Free-first model ranking by context window, with an explicit pinned priority
+  list and per-provider ignore rules.
+- Continuation sessions with a file-aware handoff (`NOTES.md`, `AGENTS.md`,
+  git state, transcript tail) written to `.opencode/session-handoff.md`.
+- Per-hour switch cap and per-model cooldowns to prevent loops.
+- Append-only JSONL history with `switch`, `continuation`, `manual` and
+  `failure` events; self-test entries are tagged `simulated`.
+- Native desktop panel: KPI cards, range tabs, stacked activity chart by reason,
+  fixed colour legend, filters, search and simulated-event toggle.
+- `/fallback [24h|7d|30d|all]` chat command.
+- Agent tools: `model_fallback_status`, `model_fallback_switch`,
+  `model_fallback_simulate`, `model_fallback_handoff_preview`,
+  `model_fallback_continuation_test`, `model_fallback_overflow_test`.
+- RPC contract `auto-model-fallback.history` shared by server and panel.
+
+### Fixed
+
+- The "all" range chart now derives its window from the oldest event, clamped to
+  7–90 days, instead of a fixed 14 days.

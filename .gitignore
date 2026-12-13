@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+
+# Build output. `dist/gui-experimental.cjs` is committed on purpose so the
+# plugin works right after a clone, without a build step.
+dist/*.map
+
+# Runtime data — never commit personal state
+auto-model-fallback.json
+auto-model-fallback.history.jsonl
+*.history.jsonl
+.opencode/
+session-handoff.md
+
+# Backups and disabled files
+*.bak
+*.disabled
+*.ts.bak
+*.orig
+*.rej
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Logs and OS noise
+*.log
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Internal notes (not part of the public repo)
+docs/repo-checklist.md
+
+# Coverage
+coverage/

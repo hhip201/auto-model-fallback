@@ -1,0 +1,42 @@
+name: Feature request
+description: Suggest an idea for this plugin
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Keep in mind the project's free-first, no-secrets principle.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do that is currently hard or impossible?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: How would you like it to work? Config keys, UI, tool names...
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Fallback engine
+        - Continuation / handoff
+        - Desktop panel
+        - `/fallback` command
+        - Tools / self-tests
+        - Documentation
+        - Other
+    validations:
+      required: true

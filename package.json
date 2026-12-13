@@ -1,0 +1,59 @@
+{
+  "name": "opencode-auto-model-fallback",
+  "version": "0.2.0",
+  "description": "OpenCode plugin that switches to another free model when the current one runs out of quota, tokens, context or auth. Includes a desktop panel with the fallback history.",
+  "type": "module",
+  "license": "MIT",
+  "author": "hhip201",
+  "homepage": "https://github.com/hhip201/auto-model-fallback#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hhip201/auto-model-fallback.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hhip201/auto-model-fallback/issues"
+  },
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "fallback",
+    "llm",
+    "ai-agents",
+    "free-models",
+    "solidjs",
+    "typescript"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./rpc": "./src/rpc.ts",
+    "./gui-experimental": "./dist/gui-experimental.cjs"
+  },
+  "files": [
+    "src",
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@opencode/plugin": ">=2.0.0"
+  },
+  "devDependencies": {
+    "@opencode/plugin": "2.5.1",
+    "@types/node": "^24.0.0",
+    "solid-js": "^1.9.9",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0",
+    "vite-plugin-solid": "^2.11.0"
+  }
+}

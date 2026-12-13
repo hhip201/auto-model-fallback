@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/hhip201/auto-model-fallback/security/advisories/new
+    about: Report security issues privately, not in a public issue.
+  - name: OpenCode documentation
+    url: https://opencode.ai/docs
+    about: Questions about OpenCode itself (plugins, config, desktop app).
