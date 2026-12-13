@@ -10,6 +10,16 @@ updates:
         dependency-type: development
       production-dependencies:
         dependency-type: production
+    ignore:
+      # Major upgrades are handled deliberately, not by automation.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      - dependency-name: solid-js
+        update-types: ["version-update:semver-major"]
+      - dependency-name: vite
+        update-types: ["version-update:semver-major"]
+      - dependency-name: vite-plugin-solid
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
