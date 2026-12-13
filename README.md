@@ -19,6 +19,12 @@
 
 ---
 
+## Demo
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/hhip201/auto-model-fallback/main/assets/demo.gif" width="720" alt="A free model hits its quota, the plugin switches to another free model, and the session resumes" />
+</p>
+
 ## Why
 
 Free model tiers are great until the moment they stop mid-task: a usage cap is
