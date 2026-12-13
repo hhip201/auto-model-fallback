@@ -49,6 +49,11 @@
   }
   const caret = (t) => (Math.floor(t / 8) % 2 === 0 ? '<span class="caret"></span>' : "")
   const fade = (t, from, dur) => clamp01((t - from) / dur)
+  const caption = (t, text, from, to) => {
+    const o = Math.min(clamp01((t - from) / 8), clamp01((to - t) / 8))
+    if (o <= 0) return ""
+    return `<div class="mono" style="position:absolute; left:50%; bottom:50px; transform:translateX(-50%); font-size:19px; color:#7d8794; opacity:${o}; white-space:nowrap;">${text}</div>`
+  }
 
   // ---------- scene 1: hook (0..72) ----------
   function s1(t, len) {
@@ -77,18 +82,20 @@
     const m3 = typed("subq-savant-1.4-free", t, 98, 0.5)
     const n4 = typed("session resumed", t, 132, 0.5)
     const showCaret = t < 44 || (t >= 82 && t < 98) || (t >= 132 && t < 152)
+    const hl = clamp01((t - 82) / 8) * (1 - clamp01((t - 120) / 12))
     return `
       <div class="scene">
         <div class="eyebrow mono" style="position:absolute; left:96px; top:80px; opacity:${head}">Automatic fallback</div>
-        <div class="card" style="position:absolute; left:50%; top:190px; width:800px; transform:translateX(-50%) translateY(${(1-cardIn)*24}px); opacity:${cardIn}">
+        <div class="card" style="position:absolute; left:50%; top:190px; width:800px; transform:translateX(-50%) translateY(${(1-cardIn)*24}px); opacity:${cardIn}; box-shadow:0 30px 80px rgba(0,0,0,.45), 0 0 60px rgba(110,168,254,${0.20*hl});">
           <div class="bar"><div class="c"></div><div class="c"></div><div class="c"></div><span class="mono">opencode</span></div>
           <div class="mono" style="padding:30px 34px 36px; font-size:19px; line-height:2.15; white-space:nowrap;">
             <div style="color:#7d8794;">${p1}${showCaret && t < 44 ? caret(t) : ""}</div>
             ${n2 ? `<div style="display:flex; align-items:center; gap:12px;"><span class="dot amber"></span><span style="color:#c7cfda;">${n2}</span><span style="color:#fbbf24;">${w2}</span></div>` : ""}
-            ${n3 ? `<div style="display:flex; align-items:center; gap:12px;"><span class="dot blue"></span><span style="color:#6ea8fe;">${n3}</span><span style="color:#7d8794; opacity:${a3};">-&gt;</span><span style="color:#e6ebf2;">${m3}</span></div>` : ""}
+            ${n3 ? `<div style="display:flex; align-items:center; gap:12px; margin-left:-12px; padding:0 12px; border-radius:8px; background:rgba(110,168,254,${0.10*hl});"><span class="dot blue"></span><span style="color:#6ea8fe;">${n3}</span><span style="color:#7d8794; opacity:${a3};">-&gt;</span><span style="color:#e6ebf2;">${m3}</span></div>` : ""}
             ${n4 ? `<div style="display:flex; align-items:center; gap:12px;"><span class="dot green"></span><span style="color:#9fb0c4;">${n4}</span></div>` : ""}
           </div>
         </div>
+        ${caption(t, "switches to the next free model", 24, 140)}
       </div>`
   }
 
@@ -100,6 +107,7 @@
     const pct = Math.round(fill * 100)
     const hue = fill < 0.6 ? "#6ea8fe" : fill < 0.9 ? "#fbbf24" : "#f87171"
     const full = fade(t, 72, 8)
+    const flash = t > 72 ? 1 - clamp01((t - 72) / 18) : 0
     const cardsIn = prog(t, 84, 14)
     const arrow = prog(t, 98, 12)
     const newTitle = fade(t, 110, 10)
@@ -117,7 +125,7 @@
           <div style="display:flex; justify-content:space-between; font-size:15px; color:#7d8794; margin-bottom:10px;" class="mono">
             <span>context window</span><span style="color:${hue}">${pct}%</span>
           </div>
-          <div style="height:54px; border-radius:10px; background:#0e1219; border:1px solid #232a34; padding:6px;">
+          <div style="height:54px; border-radius:10px; background:#0e1219; border:1px solid #232a34; padding:6px; box-shadow:0 0 0 2px rgba(248,113,113,${0.45*flash}), 0 0 36px rgba(248,113,113,${0.30*flash});">
             <div style="height:100%; width:${Math.max(2, fill * 100)}%; border-radius:6px; background:${hue}; opacity:.9;"></div>
           </div>
           <div class="mono" style="margin-top:10px; font-size:15px; color:#f87171; opacity:${full}">context full</div>
@@ -139,6 +147,7 @@
 
         <div style="position:absolute; left:50%; top:492px; transform:translateX(-50%); display:flex; gap:12px;">${chipsHTML}</div>
         <div style="position:absolute; left:50%; top:560px; transform:translateX(-50%); font-size:16px; color:#59626e; opacity:${perms};" class="mono">permissions carried over</div>
+        ${caption(t, "a continuation session takes over", 88, 164)}
       </div>`
   }
 
@@ -146,6 +155,8 @@
   function s4(t, len) {
     const head = fade(t, 6, 10)
     const panel = prog(t, 12, 18)
+    const zoom = 1 + 0.035 * easeInOut(clamp01(t / len))
+    const pulse = Math.sin(clamp01(t / 44) * Math.PI)
     const bullets = [
       "KPIs: switches, continuations, failures",
       "Stacked activity chart by reason",
@@ -160,9 +171,10 @@
       <div class="scene">
         <div class="eyebrow mono" style="position:absolute; left:96px; top:80px; opacity:${head}">Native desktop panel</div>
         <div style="position:absolute; left:96px; top:230px; display:flex; flex-direction:column; gap:22px;">${bulletsHTML}</div>
-        <div style="position:absolute; right:120px; top:100px; height:520px; opacity:${panel}; transform:translateX(${(1-panel)*30}px); border-radius:14px; overflow:hidden; border:1px solid #232a34; box-shadow:0 30px 80px rgba(0,0,0,.5);">
+        <div style="position:absolute; right:120px; top:100px; height:520px; opacity:${panel}; transform:translateX(${(1-panel)*30}px) scale(${zoom}); transform-origin:center; border-radius:14px; overflow:hidden; border:1px solid #232a34; box-shadow:0 0 0 1px rgba(110,168,254,${0.10 + 0.30*pulse}), 0 30px 80px rgba(0,0,0,.5);">
           <img src="panel.png" alt="" style="display:block; height:520px; width:auto;" />
         </div>
+        ${caption(t, "the panel keeps the full history", 24, 116)}
       </div>`
   }
 
@@ -179,6 +191,7 @@
           <div class="mono" style="margin-top:26px; font-size:17px; color:#59626e; opacity:${repo}">github.com/hhip201/auto-model-fallback</div>
           <div style="margin-top:44px; font-size:22px; font-weight:600; color:#68727f; opacity:${mark}">auto-model-fallback</div>
         </div>
+        ${caption(t, "MIT - free - local-first", 26, 72)}
       </div>`
   }
 
