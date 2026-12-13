@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Extracted the handoff/continuation document builders into `src/handoff.ts`
+  (`formatTranscript`, `composeHandoffDocument`, `composeContinuationPrompt`,
+  `collectText`, `truncate`), so they are testable without mocking the OpenCode
+  runtime. No behaviour change.
+
+### Added
+
+- 12 unit tests for the handoff helpers: transcript tailing and truncation,
+  nested content extraction, document layout and continuation prompt limits.
+
 ## [0.3.1] - 2026-12-13
 
 ### Changed

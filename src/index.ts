@@ -42,6 +42,12 @@ import {
   type Kind,
   type ModelRef,
 } from "./engine"
+import {
+  composeContinuationPrompt,
+  composeHandoffDocument,
+  formatTranscript,
+  truncate,
+} from "./handoff"
 
 const PLUGIN_ID = "auto-model-fallback"
 const VERSION = "0.3.1"
@@ -221,32 +227,10 @@ export default Plugin.define({
       return hasLargerContext(models, current, config, allowed, cooldownUntil, Date.now())
     }
 
-    function collectText(value: any, out: string[], depth = 0) {
-      if (!value || depth > 4) return
-      if (Array.isArray(value)) {
-        for (const item of value) collectText(item, out, depth + 1)
-        return
-      }
-      if (typeof value !== "object") return
-      if (typeof value.text === "string" && value.text.trim()) out.push(value.text.trim())
-      if (Array.isArray(value.content)) collectText(value.content, out, depth + 1)
-    }
-
     async function buildHandoff(sessionID: string, maxChars = 12_000): Promise<string> {
       try {
         const messages = unwrap(await ctx.session.context({ sessionID }))
-        if (!Array.isArray(messages)) return "(transcript unavailable)"
-        const lines: string[] = []
-        for (const message of messages.slice(-40)) {
-          const role = String(message?.role ?? message?.type ?? "message")
-          const texts: string[] = []
-          collectText(message?.content, texts)
-          if (texts.length === 0) continue
-          const text = texts.join("\n").replace(/\s+/g, " ").slice(0, 800)
-          if (text) lines.push(`${role}: ${text}`)
-        }
-        const joined = lines.join("\n")
-        return joined.length > maxChars ? `…${joined.slice(-maxChars)}` : joined || "(no transcript text)"
+        return formatTranscript(messages, { maxChars })
       } catch {
         return "(transcript unavailable)"
       }
@@ -261,10 +245,6 @@ export default Plugin.define({
           (error, stdout) => resolve(error ? "" : String(stdout).trim()),
         )
       })
-    }
-
-    function truncate(text: string, max: number): string {
-      return text.length > max ? `${text.slice(0, max)}\n…(truncated)` : text
     }
 
     async function fileExists(path: string): Promise<boolean> {
@@ -324,23 +304,14 @@ export default Plugin.define({
       const files = await buildFileContext(directory)
       const transcript = await buildHandoff(sessionID, 6_000)
 
-      const handoffDoc = [
-        `# Session handoff`,
-        ``,
-        `- From session: ${sessionID}`,
-        `- Original title: ${String(info?.title ?? "untitled")}`,
-        `- Created: ${new Date().toISOString()}`,
-        `- Project: ${directory}`,
-        ``,
-        `## Project notes and repository state`,
-        ``,
-        files.text || "(no NOTES.md, AGENTS.md, or git information found)",
-        ``,
-        `## Tail of the previous conversation`,
-        ``,
+      const handoffDoc = composeHandoffDocument({
+        sessionID,
+        title: String(info?.title ?? "untitled"),
+        directory,
+        createdAt: new Date().toISOString(),
+        fileContext: files.text,
         transcript,
-        ``,
-      ].join("\n")
+      })
 
       const handoffPath = options?.handoffPath ?? join(directory, ".opencode", "session-handoff.md")
       try {
@@ -387,12 +358,12 @@ export default Plugin.define({
 
       await ctx.session.prompt({
         sessionID: prepared.newID,
-        text:
-          `Continuing from session ${sessionID} (${String(info?.title ?? "untitled")}), which reached its context limit.\n\n` +
-          `Handoff document: ${prepared.handoffPath}\n\n` +
-          `${truncate(prepared.doc, 20_000)}\n\n` +
-          `Continue the task from where it stopped. Do not repeat work that is already done; ` +
-          `check the repository state before acting.`,
+        text: composeContinuationPrompt({
+          sessionID,
+          title: String(info?.title ?? "untitled"),
+          handoffPath: prepared.handoffPath,
+          document: prepared.doc,
+        }),
       })
       lastContinuation.set(sessionID, prepared.newID)
       return prepared.newID

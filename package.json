@@ -44,7 +44,7 @@
     "build": "vite build",
     "dev": "vite build --watch",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test test/report.test.ts test/engine.test.ts",
+    "test": "tsx --test test/report.test.ts test/engine.test.ts test/handoff.test.ts",
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "peerDependencies": {
