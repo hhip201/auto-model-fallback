@@ -265,6 +265,7 @@ Layout:
 src/
   index.ts            plugin wiring: events, tools, command, handoff and RPC
   engine.ts           pure error classification, eligibility and candidate ranking
+  handoff.ts          pure handoff/continuation document builders
   report.ts           /fallback report formatting (en/vi) and range parsing
   rpc.ts              typed RPC contract + history types
   gui.tsx             panel / menu / command entry
@@ -272,8 +273,11 @@ src/
   gui/styles.css      panel styling
 test/
   engine.test.ts      classification, eligibility, ranking and context tests
+  handoff.test.ts     transcript, handoff document and continuation prompt tests
   report.test.ts      report and range-parsing tests
 ```
+
+Questions and ideas: [GitHub Discussions](https://github.com/hhip201/auto-model-fallback/discussions).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the PR workflow.
 
