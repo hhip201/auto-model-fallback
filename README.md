@@ -7,6 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e.svg)](LICENSE)
 [![CI](https://github.com/hhip201/auto-model-fallback/actions/workflows/ci.yml/badge.svg)](https://github.com/hhip201/auto-model-fallback/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/hhip201/auto-model-fallback?color=6ea8fe)](https://github.com/hhip201/auto-model-fallback/releases)
+[![npm](https://img.shields.io/npm/v/opencode-auto-model-fallback?color=cb3837&logo=npm)](https://www.npmjs.com/package/opencode-auto-model-fallback)
 [![OpenCode](https://img.shields.io/badge/opencode-%3E%3D2.0-6ea8fe.svg)](https://opencode.ai)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6.svg)](https://www.typescriptlang.org/)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-fbbf24.svg)](CONTRIBUTING.md)
@@ -51,7 +52,28 @@ stopped instead of asking you to re-explain everything.
 
 > Requires **OpenCode 2.x** (desktop app recommended for the panel) and Node **20.19+**.
 
-### From source (available today)
+### From npm (recommended)
+
+```bash
+bun add -d opencode-auto-model-fallback
+# or: npm install -D opencode-auto-model-fallback
+```
+
+```json
+{
+  "plugins": ["opencode-auto-model-fallback"]
+}
+```
+
+The package exposes three entry points used by OpenCode:
+
+| Export              | Purpose                                  |
+| ------------------- | ---------------------------------------- |
+| `.`                 | Server plugin (fallback engine + tools)  |
+| `./rpc`             | Typed RPC contract shared with the panel |
+| `./gui-experimental`| Desktop panel bundle (`dist/`)           |
+
+### From source (development)
 
 ```bash
 git clone https://github.com/hhip201/auto-model-fallback.git
@@ -66,27 +88,6 @@ Then register the local directory in `~/.config/opencode/opencode.json`:
 {
   "$schema": "https://opencode.ai/config.json",
   "plugins": ["C:/path/to/auto-model-fallback"]
-}
-```
-
-The package exposes three entry points used by OpenCode:
-
-| Export              | Purpose                                  |
-| ------------------- | ---------------------------------------- |
-| `.`                 | Server plugin (fallback engine + tools)  |
-| `./rpc`             | Typed RPC contract shared with the panel |
-| `./gui-experimental`| Desktop panel bundle (`dist/`)           |
-
-### From npm (once published)
-
-```bash
-bun add -d opencode-auto-model-fallback
-# or: npm install -D opencode-auto-model-fallback
-```
-
-```json
-{
-  "plugins": ["opencode-auto-model-fallback"]
 }
 ```
 

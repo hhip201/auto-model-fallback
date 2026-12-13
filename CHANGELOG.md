@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-13
+
+### Changed
+
+- npm is now the recommended install method (`opencode-auto-model-fallback`),
+  with an npm badge and a source-install section for development.
+- `prepublishOnly` runs type-checking, the test suite and the GUI build before
+  every publish, so a broken package cannot reach the registry.
+
 ## [0.3.0] - 2026-12-13
 
 ### Added
