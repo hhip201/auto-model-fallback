@@ -5,6 +5,8 @@
 **Keep working when a free model runs out of quota, context or auth.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e.svg)](LICENSE)
+[![CI](https://github.com/hhip201/auto-model-fallback/actions/workflows/ci.yml/badge.svg)](https://github.com/hhip201/auto-model-fallback/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/hhip201/auto-model-fallback?color=6ea8fe)](https://github.com/hhip201/auto-model-fallback/releases)
 [![OpenCode](https://img.shields.io/badge/opencode-%3E%3D2.0-6ea8fe.svg)](https://opencode.ai)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6.svg)](https://www.typescriptlang.org/)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-fbbf24.svg)](CONTRIBUTING.md)
