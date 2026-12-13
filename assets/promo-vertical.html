@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>auto-model-fallback promo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0a0d12; }
+  .frame {
+    position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    background: #0a0d12; color: #f2f4f7;
+    font-family: "Segoe UI", ui-sans-serif, system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  }
+  .mono { font-family: "Cascadia Code", Consolas, "SF Mono", ui-monospace, monospace; }
+  .scene { position: absolute; inset: 0; }
+  .eyebrow { font-size: 14px; letter-spacing: 3.6px; color: #68727f; text-transform: uppercase; }
+  .caret { display: inline-block; width: 10px; height: 20px; background: #cbd5e1; vertical-align: -3px; margin-left: 3px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; display: inline-block; }
+  .amber { background: #fbbf24; } .blue { background: #6ea8fe; } .green { background: #4ade80; } .red { background: #f87171; }
+  .card { background: #0e1219; border: 1px solid #232a34; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+  .bar { height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 18px; background: #11161e; border-bottom: 1px solid #232a34; }
+  .bar .c { width: 10px; height: 10px; border-radius: 50%; background: #3a4250; }
+  .bar span { margin-left: 8px; font-size: 13px; color: #68727f; }
+  .chip {
+    display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 8px;
+    border: 1px solid #2a3342; background: #10151d; color: #c7cfda; font-size: 15px;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  const params = new URLSearchParams(location.search)
+  const start = Number(params.get("start") ?? 0)
+  const count = Number(params.get("count") ?? 1)
+  const FPS = 24
+
+  // scene boundaries in frames (25.5s total)
+  const B = [0, 72, 230, 384, 504, 612]
+  const TOTAL = B[B.length - 1]
+
+  const clamp01 = (v) => Math.max(0, Math.min(1, v))
+  const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3)
+  const easeInOut = (t) => {
+    t = clamp01(t)
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+  }
+  const prog = (t, from, dur) => easeOut((t - from) / dur)
+  const typed = (text, t, from, per) => {
+    if (t < from) return ""
+    const n = Math.min(text.length, Math.floor((t - from) * per) + 1)
+    return text.slice(0, n)
+  }
+  const caret = (t) => (Math.floor(t / 8) % 2 === 0 ? '<span class="caret"></span>' : "")
+  const fade = (t, from, dur) => clamp01((t - from) / dur)
+  const caption = (t, text, from, to) => {
+    const o = Math.min(clamp01((t - from) / 8), clamp01((to - t) / 8))
+    if (o <= 0) return ""
+    return `<div class="mono" style="position:absolute; left:50%; bottom:50px; transform:translateX(-50%); font-size:19px; color:#7d8794; opacity:${o}; white-space:nowrap;">${text}</div>`
+  }
+
+  // --- v4 atmosphere: ambient glow + faint dot grid, masked toward the edges ---
+  function backdrop(warm = 0, warmRGB = "251,191,36") {
+    return `
+      <div style="position:absolute; inset:0; background: radial-gradient(ellipse 62% 56% at 50% 46%, rgba(110,168,254,0.06), transparent 70%);"></div>
+      <div style="position:absolute; inset:0; background: radial-gradient(ellipse 62% 56% at 50% 46%, rgba(${warmRGB},${0.06 + 0.03 * warm}), transparent 70%); opacity:${warm};"></div>
+      <div style="position:absolute; inset:0;
+        background-image: radial-gradient(rgba(255,255,255,0.035) 1px, transparent 1px);
+        background-size: 26px 26px;
+        -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, black 18%, transparent 78%);
+        mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, black 18%, transparent 78%);"></div>`
+  }
+
+  // --- v4 camera: deterministic slow push-in per scene ---
+  const camera = (t, len, html) => {
+    const zoom = 1 + 0.02 * easeInOut(clamp01(t / len))
+    return `<div style="position:absolute; inset:0; transform:scale(${zoom}); transform-origin:center;">${html}</div>`
+  }
+
+  // ---------- scene 1: hook ----------
+  function s1(t) {
+    const eyebrow = fade(t, 4, 10)
+    const title = prog(t, 10, 18)
+    const tag = fade(t, 30, 14)
+    const content = `
+      <div style="position:absolute; left:96px; top:262px;">
+        <div class="eyebrow" style="opacity:${eyebrow}">OpenCode plugin</div>
+        <div style="font-size:76px; font-weight:700; letter-spacing:-2.6px; margin-top:20px; opacity:${title}; transform:translateY(${(1-title)*18}px)">auto-model-fallback</div>
+        <div style="font-size:27px; color:#98a2b0; margin-top:20px; opacity:${tag}">Keep working when a free model hits its limit.</div>
+      </div>`
+    return `<div class="scene">${backdrop()}${camera(t, 72, content)}</div>`
+  }
+
+  // ---------- scene 2: automatic fallback ----------
+  function s2(t, len) {
+    const head = fade(t, 6, 10)
+    const cardIn = prog(t, 10, 16)
+    const p1 = typed("$ opencode", t, 20, 0.8)
+    const n2 = typed("flint-v1.1-free", t, 38, 0.7)
+    const w2 = typed("quota reached", t, 50, 0.7)
+    const n3 = typed("switch", t, 76, 0.8)
+    const a3 = fade(t, 86, 8)
+    const m3 = typed("subq-savant-1.4-free", t, 90, 0.8)
+    const n4 = typed("session resumed", t, 124, 1.0)
+    const showCaret = t < 38 || (t >= 76 && t < 90) || (t >= 124 && t < 140)
+    const hl = clamp01((t - 76) / 8) * (1 - clamp01((t - 112) / 12))
+    const warm = clamp01((t - 50) / 10) * (1 - clamp01((t - 110) / 20))
+    const content = `
+      <div class="eyebrow mono" style="position:absolute; left:96px; top:80px; opacity:${head}">Automatic fallback</div>
+      <div class="card" style="position:absolute; left:50%; top:190px; width:800px; transform:translateX(-50%) translateY(${(1-cardIn)*24}px); opacity:${cardIn}; box-shadow:0 30px 80px rgba(0,0,0,.45), 0 0 60px rgba(110,168,254,${0.20*hl});">
+        <div class="bar"><div class="c"></div><div class="c"></div><div class="c"></div><span class="mono">opencode</span></div>
+        <div class="mono" style="padding:30px 34px 36px; font-size:19px; line-height:2.15; white-space:nowrap;">
+          <div style="color:#7d8794;">${p1}${showCaret && t < 38 ? caret(t) : ""}</div>
+          ${n2 ? `<div style="display:flex; align-items:center; gap:12px;"><span class="dot amber"></span><span style="color:#c7cfda;">${n2}</span><span style="color:#fbbf24;">${w2}</span></div>` : ""}
+          ${n3 ? `<div style="display:flex; align-items:center; gap:12px; margin-left:-12px; padding:0 12px; border-radius:8px; background:rgba(110,168,254,${0.10*hl});"><span class="dot blue"></span><span style="color:#6ea8fe;">${n3}</span><span style="color:#7d8794; opacity:${a3};">-&gt;</span><span style="color:#e6ebf2;">${m3}</span></div>` : ""}
+          ${n4 ? `<div style="display:flex; align-items:center; gap:12px;"><span class="dot green"></span><span style="color:#9fb0c4;">${n4}</span></div>` : ""}
+        </div>
+      </div>`
+    return `<div class="scene">${backdrop(warm, "251,191,36")}${camera(t, len, content)}</div>`
+  }
+
+  // ---------- scene 3: context overflow + handoff ----------
+  function s3(t, len) {
+    const head = fade(t, 6, 10)
+    const barIn = prog(t, 12, 14)
+    const fill = easeInOut(clamp01((t - 20) / 44))
+    const pct = Math.round(fill * 100)
+    const hue = fill < 0.6 ? "#6ea8fe" : fill < 0.9 ? "#fbbf24" : "#f87171"
+    const full = fade(t, 66, 8)
+    const flash = t > 66 ? 1 - clamp01((t - 66) / 18) : 0
+    const cardsIn = prog(t, 78, 14)
+    const arrow = prog(t, 92, 12)
+    const newTitle = fade(t, 102, 10)
+    const chips = ["NOTES.md", "AGENTS.md", "git state", "transcript tail"]
+    const chipsHTML = chips.map((c, i) => {
+      const o = prog(t, 116 + i * 7, 10)
+      return `<span class="chip mono" style="opacity:${o}; transform:translateY(${(1-o)*10}px)">${c}</span>`
+    }).join("")
+    const perms = fade(t, 138, 10)
+    const warm = clamp01((t - 60) / 10) * (1 - clamp01((t - 110) / 24))
+    const content = `
+      <div class="eyebrow mono" style="position:absolute; left:96px; top:80px; opacity:${head}">Context overflow</div>
+
+      <div style="position:absolute; left:50%; top:140px; width:720px; transform:translateX(-50%) translateY(${(1-barIn)*16}px); opacity:${barIn}">
+        <div style="display:flex; justify-content:space-between; font-size:15px; color:#7d8794; margin-bottom:10px;" class="mono">
+          <span>context window</span><span style="color:${hue}">${pct}%</span>
+        </div>
+        <div style="height:54px; border-radius:10px; background:#0e1219; border:1px solid #232a34; padding:6px; box-shadow:0 0 0 2px rgba(248,113,113,${0.45*flash}), 0 0 36px rgba(248,113,113,${0.30*flash});">
+          <div style="height:100%; width:${Math.max(2, fill * 100)}%; border-radius:6px; background:${hue}; opacity:.9;"></div>
+        </div>
+        <div class="mono" style="margin-top:10px; font-size:15px; color:#f87171; opacity:${full}">context full</div>
+      </div>
+
+      <div style="position:absolute; left:50%; top:320px; transform:translateX(-50%) translateY(${(1-cardsIn)*18}px); opacity:${cardsIn}; display:flex; align-items:center; gap:24px;">
+        <div style="width:380px; padding:22px 24px; border-radius:12px; border:1px solid #232a34; background:#0c1017; opacity:.65;">
+          <div class="mono" style="font-size:13px; color:#59626e;">SESSION</div>
+          <div style="font-size:19px; margin-top:8px; color:#98a2b0;">current</div>
+          <div class="mono" style="font-size:14px; color:#f87171; margin-top:10px;">context exhausted</div>
+        </div>
+        <div style="font-size:30px; color:#6ea8fe; opacity:${arrow};">&rarr;</div>
+        <div style="width:380px; padding:22px 24px; border-radius:12px; border:1px solid #2a3a55; background:#0d1420;">
+          <div class="mono" style="font-size:13px; color:#59626e;">CONTINUATION</div>
+          <div style="font-size:19px; margin-top:8px; color:#e6ebf2; opacity:${newTitle};">new session</div>
+          <div class="mono" style="font-size:14px; color:#4ade80; margin-top:10px;">handoff delivered</div>
+        </div>
+      </div>
+
+      <div style="position:absolute; left:50%; top:492px; transform:translateX(-50%); display:flex; gap:12px;">${chipsHTML}</div>
+      <div style="position:absolute; left:50%; top:560px; transform:translateX(-50%); font-size:16px; color:#59626e; opacity:${perms};" class="mono">permissions carried over</div>
+      ${caption(t, "a continuation session takes over", 80, 150)}`
+    return `<div class="scene">${backdrop(warm, "248,113,113")}${camera(t, len, content)}</div>`
+  }
+
+  // ---------- scene 4: desktop panel ----------
+  function s4(t, len) {
+    const head = fade(t, 6, 10)
+    const panel = prog(t, 12, 18)
+    const zoom = 1 + 0.035 * easeInOut(clamp01(t / len))
+    const pulse = Math.sin(clamp01(t / 44) * Math.PI)
+    const bullets = [
+      "KPIs: switches, continuations, failures",
+      "Stacked activity chart by reason",
+      "Range tabs, filters and search",
+    ]
+    const bulletsHTML = bullets.map((b, i) => {
+      const o = prog(t, 44 + i * 12, 12)
+      return `<div style="display:flex; align-items:center; gap:14px; font-size:21px; color:#cbd5e1; opacity:${o}; transform:translateX(${(1-o)*-12}px)">
+        <span class="dot ${["amber", "blue", "green"][i]}"></span>${b}</div>`
+    }).join("")
+    const content = `
+      <div class="eyebrow mono" style="position:absolute; left:96px; top:80px; opacity:${head}">Native desktop panel</div>
+      <div style="position:absolute; left:96px; top:230px; display:flex; flex-direction:column; gap:22px;">${bulletsHTML}</div>
+      <div style="position:absolute; right:120px; top:100px; height:520px; opacity:${panel}; transform:translateX(${(1-panel)*30}px) scale(${zoom}); transform-origin:center; border-radius:14px; overflow:hidden; border:1px solid #232a34; box-shadow:0 0 0 1px rgba(110,168,254,${0.10 + 0.30*pulse}), 0 30px 80px rgba(0,0,0,.5);">
+        <img src="panel.png" alt="" style="display:block; height:520px; width:auto;" />
+      </div>
+      ${caption(t, "the panel keeps the full history", 24, 112)}`
+    return `<div class="scene">${backdrop()}${camera(t, len, content)}</div>`
+  }
+
+  // ---------- scene 5: CTA ----------
+  function s5(t, len) {
+    const chipIn = fade(t, 4, 8)
+    const chip = typed("npm i -D opencode-auto-model-fallback", t, 8, 0.9)
+    const repo = fade(t, 56, 12)
+    const mark = fade(t, 68, 12)
+    const sweep = clamp01((t - 50) / 18)
+    const sweepX = -120 + 320 * easeInOut(sweep)
+    const content = `
+      <div style="position:absolute; left:50%; top:300px; transform:translateX(-50%); text-align:center;">
+        <div class="chip mono" style="position:relative; overflow:hidden; font-size:24px; padding:16px 24px; opacity:${chipIn}">
+          <div style="position:absolute; top:-40%; bottom:-40%; left:0; width:60%; transform:translateX(${sweepX}%); background:linear-gradient(105deg, transparent 20%, rgba(255,255,255,.18) 50%, transparent 80%); opacity:${sweep > 0 && sweep < 1 ? 1 : 0}; pointer-events:none;"></div>
+          <span style="position:relative; color:#6ea8fe; font-weight:700; margin-right:10px;">$</span><span style="position:relative;">${chip}</span>${t < 56 ? caret(t) : ""}
+        </div>
+        <div class="mono" style="margin-top:26px; font-size:17px; color:#59626e; opacity:${repo}">github.com/hhip201/auto-model-fallback</div>
+        <div style="margin-top:44px; font-size:22px; font-weight:600; color:#68727f; opacity:${mark}">auto-model-fallback</div>
+      </div>`
+    return `<div class="scene">${backdrop()}${camera(t, len, content)}</div>`
+  }
+
+  function sceneAt(f) {
+    if (f < B[1]) return s1(f)
+    if (f < B[2]) return s2(f - B[1], B[2] - B[1])
+    if (f < B[3]) return s3(f - B[2], B[3] - B[2])
+    if (f < B[4]) return s4(f - B[3], B[4] - B[3])
+    return s5(f - B[4], B[5] - B[4])
+  }
+
+  function envelope(f) {
+    // 4-frame fade in/out: crisp cuts without an early fade
+    let s = 0
+    let e = TOTAL
+    for (const b of B) {
+      if (b <= f) s = b
+      else { e = b; break }
+    }
+    const inO = clamp01((f - s) / 4)
+    const outO = e >= TOTAL ? 1 : 1 - clamp01((f - (e - 4)) / 4)
+    return Math.min(inO, outO)
+  }
+
+  function frameHTML(f) {
+    const headerO = f < B[1] ? 0 : clamp01((f - B[1]) / 12)
+    const footerO = f < B[1] ? 0 : clamp01((f - B[1]) / 12)
+    const midTop = f < B[1] ? 640 : 620
+    const content = `
+      ${backdrop()}
+      <div style="position:absolute; top:300px; width:100%; text-align:center; opacity:${headerO};">
+        <div class="eyebrow mono">OpenCode plugin</div>
+        <div style="font-size:52px; font-weight:700; letter-spacing:-1.8px; margin-top:14px;">auto-model-fallback</div>
+        <div style="font-size:22px; color:#98a2b0; margin-top:12px;">Keep working when a free model hits its limit.</div>
+      </div>
+      <div style="position:absolute; left:0; top:${midTop}px; width:1280px; height:720px; transform:scale(0.84375); transform-origin:top left;">
+        ${sceneAt(f)}
+      </div>
+      <div class="mono" style="position:absolute; bottom:360px; width:100%; text-align:center; font-size:20px; color:#59626e; opacity:${footerO};">github.com/hhip201/auto-model-fallback</div>`
+    return `<div class="frame"><div style="position:absolute; inset:0; opacity:${envelope(f)}">${content}</div></div>`
+  }
+
+  const root = document.getElementById("root")
+  for (let i = 0; i < count; i++) root.insertAdjacentHTML("beforeend", frameHTML(start + i))
+</script>
+</body>
+</html>
