@@ -59,19 +59,36 @@
     return `<div class="mono" style="position:absolute; left:50%; bottom:50px; transform:translateX(-50%); font-size:19px; color:#7d8794; opacity:${o}; white-space:nowrap;">${text}</div>`
   }
 
+  // --- v4 atmosphere: ambient glow + faint dot grid, masked toward the edges ---
+  function backdrop(warm = 0, warmRGB = "251,191,36") {
+    return `
+      <div style="position:absolute; inset:0; background: radial-gradient(ellipse 62% 56% at 50% 46%, rgba(110,168,254,0.06), transparent 70%);"></div>
+      <div style="position:absolute; inset:0; background: radial-gradient(ellipse 62% 56% at 50% 46%, rgba(${warmRGB},${0.06 + 0.03 * warm}), transparent 70%); opacity:${warm};"></div>
+      <div style="position:absolute; inset:0;
+        background-image: radial-gradient(rgba(255,255,255,0.035) 1px, transparent 1px);
+        background-size: 26px 26px;
+        -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, black 18%, transparent 78%);
+        mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, black 18%, transparent 78%);"></div>`
+  }
+
+  // --- v4 camera: deterministic slow push-in per scene ---
+  const camera = (t, len, html) => {
+    const zoom = 1 + 0.02 * easeInOut(clamp01(t / len))
+    return `<div style="position:absolute; inset:0; transform:scale(${zoom}); transform-origin:center;">${html}</div>`
+  }
+
   // ---------- scene 1: hook ----------
   function s1(t) {
     const eyebrow = fade(t, 4, 10)
     const title = prog(t, 10, 18)
     const tag = fade(t, 30, 14)
-    return `
-      <div class="scene">
-        <div style="position:absolute; left:96px; top:262px;">
-          <div class="eyebrow" style="opacity:${eyebrow}">OpenCode plugin</div>
-          <div style="font-size:76px; font-weight:700; letter-spacing:-2.6px; margin-top:20px; opacity:${title}; transform:translateY(${(1-title)*18}px)">auto-model-fallback</div>
-          <div style="font-size:27px; color:#98a2b0; margin-top:20px; opacity:${tag}">Keep working when a free model hits its limit.</div>
-        </div>
+    const content = `
+      <div style="position:absolute; left:96px; top:262px;">
+        <div class="eyebrow" style="opacity:${eyebrow}">OpenCode plugin</div>
+        <div style="font-size:76px; font-weight:700; letter-spacing:-2.6px; margin-top:20px; opacity:${title}; transform:translateY(${(1-title)*18}px)">auto-model-fallback</div>
+        <div style="font-size:27px; color:#98a2b0; margin-top:20px; opacity:${tag}">Keep working when a free model hits its limit.</div>
       </div>`
+    return `<div class="scene">${backdrop()}${camera(t, 72, content)}</div>`
   }
 
   // ---------- scene 2: automatic fallback ----------
@@ -87,19 +104,19 @@
     const n4 = typed("session resumed", t, 124, 1.0)
     const showCaret = t < 38 || (t >= 76 && t < 90) || (t >= 124 && t < 140)
     const hl = clamp01((t - 76) / 8) * (1 - clamp01((t - 112) / 12))
-    return `
-      <div class="scene">
-        <div class="eyebrow mono" style="position:absolute; left:96px; top:80px; opacity:${head}">Automatic fallback</div>
-        <div class="card" style="position:absolute; left:50%; top:190px; width:800px; transform:translateX(-50%) translateY(${(1-cardIn)*24}px); opacity:${cardIn}; box-shadow:0 30px 80px rgba(0,0,0,.45), 0 0 60px rgba(110,168,254,${0.20*hl});">
-          <div class="bar"><div class="c"></div><div class="c"></div><div class="c"></div><span class="mono">opencode</span></div>
-          <div class="mono" style="padding:30px 34px 36px; font-size:19px; line-height:2.15; white-space:nowrap;">
-            <div style="color:#7d8794;">${p1}${showCaret && t < 38 ? caret(t) : ""}</div>
-            ${n2 ? `<div style="display:flex; align-items:center; gap:12px;"><span class="dot amber"></span><span style="color:#c7cfda;">${n2}</span><span style="color:#fbbf24;">${w2}</span></div>` : ""}
-            ${n3 ? `<div style="display:flex; align-items:center; gap:12px; margin-left:-12px; padding:0 12px; border-radius:8px; background:rgba(110,168,254,${0.10*hl});"><span class="dot blue"></span><span style="color:#6ea8fe;">${n3}</span><span style="color:#7d8794; opacity:${a3};">-&gt;</span><span style="color:#e6ebf2;">${m3}</span></div>` : ""}
-            ${n4 ? `<div style="display:flex; align-items:center; gap:12px;"><span class="dot green"></span><span style="color:#9fb0c4;">${n4}</span></div>` : ""}
-          </div>
+    const warm = clamp01((t - 50) / 10) * (1 - clamp01((t - 110) / 20))
+    const content = `
+      <div class="eyebrow mono" style="position:absolute; left:96px; top:80px; opacity:${head}">Automatic fallback</div>
+      <div class="card" style="position:absolute; left:50%; top:190px; width:800px; transform:translateX(-50%) translateY(${(1-cardIn)*24}px); opacity:${cardIn}; box-shadow:0 30px 80px rgba(0,0,0,.45), 0 0 60px rgba(110,168,254,${0.20*hl});">
+        <div class="bar"><div class="c"></div><div class="c"></div><div class="c"></div><span class="mono">opencode</span></div>
+        <div class="mono" style="padding:30px 34px 36px; font-size:19px; line-height:2.15; white-space:nowrap;">
+          <div style="color:#7d8794;">${p1}${showCaret && t < 38 ? caret(t) : ""}</div>
+          ${n2 ? `<div style="display:flex; align-items:center; gap:12px;"><span class="dot amber"></span><span style="color:#c7cfda;">${n2}</span><span style="color:#fbbf24;">${w2}</span></div>` : ""}
+          ${n3 ? `<div style="display:flex; align-items:center; gap:12px; margin-left:-12px; padding:0 12px; border-radius:8px; background:rgba(110,168,254,${0.10*hl});"><span class="dot blue"></span><span style="color:#6ea8fe;">${n3}</span><span style="color:#7d8794; opacity:${a3};">-&gt;</span><span style="color:#e6ebf2;">${m3}</span></div>` : ""}
+          ${n4 ? `<div style="display:flex; align-items:center; gap:12px;"><span class="dot green"></span><span style="color:#9fb0c4;">${n4}</span></div>` : ""}
         </div>
       </div>`
+    return `<div class="scene">${backdrop(warm, "251,191,36")}${camera(t, len, content)}</div>`
   }
 
   // ---------- scene 3: context overflow + handoff ----------
@@ -120,38 +137,38 @@
       return `<span class="chip mono" style="opacity:${o}; transform:translateY(${(1-o)*10}px)">${c}</span>`
     }).join("")
     const perms = fade(t, 138, 10)
-    return `
-      <div class="scene">
-        <div class="eyebrow mono" style="position:absolute; left:96px; top:80px; opacity:${head}">Context overflow</div>
+    const warm = clamp01((t - 60) / 10) * (1 - clamp01((t - 110) / 24))
+    const content = `
+      <div class="eyebrow mono" style="position:absolute; left:96px; top:80px; opacity:${head}">Context overflow</div>
 
-        <div style="position:absolute; left:50%; top:140px; width:720px; transform:translateX(-50%) translateY(${(1-barIn)*16}px); opacity:${barIn}">
-          <div style="display:flex; justify-content:space-between; font-size:15px; color:#7d8794; margin-bottom:10px;" class="mono">
-            <span>context window</span><span style="color:${hue}">${pct}%</span>
-          </div>
-          <div style="height:54px; border-radius:10px; background:#0e1219; border:1px solid #232a34; padding:6px; box-shadow:0 0 0 2px rgba(248,113,113,${0.45*flash}), 0 0 36px rgba(248,113,113,${0.30*flash});">
-            <div style="height:100%; width:${Math.max(2, fill * 100)}%; border-radius:6px; background:${hue}; opacity:.9;"></div>
-          </div>
-          <div class="mono" style="margin-top:10px; font-size:15px; color:#f87171; opacity:${full}">context full</div>
+      <div style="position:absolute; left:50%; top:140px; width:720px; transform:translateX(-50%) translateY(${(1-barIn)*16}px); opacity:${barIn}">
+        <div style="display:flex; justify-content:space-between; font-size:15px; color:#7d8794; margin-bottom:10px;" class="mono">
+          <span>context window</span><span style="color:${hue}">${pct}%</span>
         </div>
-
-        <div style="position:absolute; left:50%; top:320px; transform:translateX(-50%) translateY(${(1-cardsIn)*18}px); opacity:${cardsIn}; display:flex; align-items:center; gap:24px;">
-          <div style="width:380px; padding:22px 24px; border-radius:12px; border:1px solid #232a34; background:#0c1017; opacity:.65;">
-            <div class="mono" style="font-size:13px; color:#59626e;">SESSION</div>
-            <div style="font-size:19px; margin-top:8px; color:#98a2b0;">current</div>
-            <div class="mono" style="font-size:14px; color:#f87171; margin-top:10px;">context exhausted</div>
-          </div>
-          <div style="font-size:30px; color:#6ea8fe; opacity:${arrow};">&rarr;</div>
-          <div style="width:380px; padding:22px 24px; border-radius:12px; border:1px solid #2a3a55; background:#0d1420;">
-            <div class="mono" style="font-size:13px; color:#59626e;">CONTINUATION</div>
-            <div style="font-size:19px; margin-top:8px; color:#e6ebf2; opacity:${newTitle};">new session</div>
-            <div class="mono" style="font-size:14px; color:#4ade80; margin-top:10px;">handoff delivered</div>
-          </div>
+        <div style="height:54px; border-radius:10px; background:#0e1219; border:1px solid #232a34; padding:6px; box-shadow:0 0 0 2px rgba(248,113,113,${0.45*flash}), 0 0 36px rgba(248,113,113,${0.30*flash});">
+          <div style="height:100%; width:${Math.max(2, fill * 100)}%; border-radius:6px; background:${hue}; opacity:.9;"></div>
         </div>
+        <div class="mono" style="margin-top:10px; font-size:15px; color:#f87171; opacity:${full}">context full</div>
+      </div>
 
-        <div style="position:absolute; left:50%; top:492px; transform:translateX(-50%); display:flex; gap:12px;">${chipsHTML}</div>
-        <div style="position:absolute; left:50%; top:560px; transform:translateX(-50%); font-size:16px; color:#59626e; opacity:${perms};" class="mono">permissions carried over</div>
-        ${caption(t, "a continuation session takes over", 80, 150)}
-      </div>`
+      <div style="position:absolute; left:50%; top:320px; transform:translateX(-50%) translateY(${(1-cardsIn)*18}px); opacity:${cardsIn}; display:flex; align-items:center; gap:24px;">
+        <div style="width:380px; padding:22px 24px; border-radius:12px; border:1px solid #232a34; background:#0c1017; opacity:.65;">
+          <div class="mono" style="font-size:13px; color:#59626e;">SESSION</div>
+          <div style="font-size:19px; margin-top:8px; color:#98a2b0;">current</div>
+          <div class="mono" style="font-size:14px; color:#f87171; margin-top:10px;">context exhausted</div>
+        </div>
+        <div style="font-size:30px; color:#6ea8fe; opacity:${arrow};">&rarr;</div>
+        <div style="width:380px; padding:22px 24px; border-radius:12px; border:1px solid #2a3a55; background:#0d1420;">
+          <div class="mono" style="font-size:13px; color:#59626e;">CONTINUATION</div>
+          <div style="font-size:19px; margin-top:8px; color:#e6ebf2; opacity:${newTitle};">new session</div>
+          <div class="mono" style="font-size:14px; color:#4ade80; margin-top:10px;">handoff delivered</div>
+        </div>
+      </div>
+
+      <div style="position:absolute; left:50%; top:492px; transform:translateX(-50%); display:flex; gap:12px;">${chipsHTML}</div>
+      <div style="position:absolute; left:50%; top:560px; transform:translateX(-50%); font-size:16px; color:#59626e; opacity:${perms};" class="mono">permissions carried over</div>
+      ${caption(t, "a continuation session takes over", 80, 150)}`
+    return `<div class="scene">${backdrop(warm, "248,113,113")}${camera(t, len, content)}</div>`
   }
 
   // ---------- scene 4: desktop panel ----------
@@ -166,19 +183,18 @@
       "Range tabs, filters and search",
     ]
     const bulletsHTML = bullets.map((b, i) => {
-      const o = prog(t, 34 + i * 12, 12)
+      const o = prog(t, 44 + i * 12, 12)
       return `<div style="display:flex; align-items:center; gap:14px; font-size:21px; color:#cbd5e1; opacity:${o}; transform:translateX(${(1-o)*-12}px)">
         <span class="dot ${["amber", "blue", "green"][i]}"></span>${b}</div>`
     }).join("")
-    return `
-      <div class="scene">
-        <div class="eyebrow mono" style="position:absolute; left:96px; top:80px; opacity:${head}">Native desktop panel</div>
-        <div style="position:absolute; left:96px; top:230px; display:flex; flex-direction:column; gap:22px;">${bulletsHTML}</div>
-        <div style="position:absolute; right:120px; top:100px; height:520px; opacity:${panel}; transform:translateX(${(1-panel)*30}px) scale(${zoom}); transform-origin:center; border-radius:14px; overflow:hidden; border:1px solid #232a34; box-shadow:0 0 0 1px rgba(110,168,254,${0.10 + 0.30*pulse}), 0 30px 80px rgba(0,0,0,.5);">
-          <img src="panel.png" alt="" style="display:block; height:520px; width:auto;" />
-        </div>
-        ${caption(t, "the panel keeps the full history", 24, 112)}
-      </div>`
+    const content = `
+      <div class="eyebrow mono" style="position:absolute; left:96px; top:80px; opacity:${head}">Native desktop panel</div>
+      <div style="position:absolute; left:96px; top:230px; display:flex; flex-direction:column; gap:22px;">${bulletsHTML}</div>
+      <div style="position:absolute; right:120px; top:100px; height:520px; opacity:${panel}; transform:translateX(${(1-panel)*30}px) scale(${zoom}); transform-origin:center; border-radius:14px; overflow:hidden; border:1px solid #232a34; box-shadow:0 0 0 1px rgba(110,168,254,${0.10 + 0.30*pulse}), 0 30px 80px rgba(0,0,0,.5);">
+        <img src="panel.png" alt="" style="display:block; height:520px; width:auto;" />
+      </div>
+      ${caption(t, "the panel keeps the full history", 24, 112)}`
+    return `<div class="scene">${backdrop()}${camera(t, len, content)}</div>`
   }
 
   // ---------- scene 5: CTA ----------
@@ -187,14 +203,18 @@
     const chip = typed("npm i -D opencode-auto-model-fallback", t, 8, 0.9)
     const repo = fade(t, 56, 12)
     const mark = fade(t, 68, 12)
-    return `
-      <div class="scene">
-        <div style="position:absolute; left:50%; top:300px; transform:translateX(-50%); text-align:center;">
-          <div class="chip mono" style="font-size:24px; padding:16px 24px; opacity:${chipIn}"><span style="color:#6ea8fe; font-weight:700; margin-right:10px;">$</span>${chip}${t < 56 ? caret(t) : ""}</div>
-          <div class="mono" style="margin-top:26px; font-size:17px; color:#59626e; opacity:${repo}">github.com/hhip201/auto-model-fallback</div>
-          <div style="margin-top:44px; font-size:22px; font-weight:600; color:#68727f; opacity:${mark}">auto-model-fallback</div>
+    const sweep = clamp01((t - 50) / 18)
+    const sweepX = -120 + 320 * easeInOut(sweep)
+    const content = `
+      <div style="position:absolute; left:50%; top:300px; transform:translateX(-50%); text-align:center;">
+        <div class="chip mono" style="position:relative; overflow:hidden; font-size:24px; padding:16px 24px; opacity:${chipIn}">
+          <div style="position:absolute; top:-40%; bottom:-40%; left:0; width:60%; transform:translateX(${sweepX}%); background:linear-gradient(105deg, transparent 20%, rgba(255,255,255,.18) 50%, transparent 80%); opacity:${sweep > 0 && sweep < 1 ? 1 : 0}; pointer-events:none;"></div>
+          <span style="position:relative; color:#6ea8fe; font-weight:700; margin-right:10px;">$</span><span style="position:relative;">${chip}</span>${t < 56 ? caret(t) : ""}
         </div>
+        <div class="mono" style="margin-top:26px; font-size:17px; color:#59626e; opacity:${repo}">github.com/hhip201/auto-model-fallback</div>
+        <div style="margin-top:44px; font-size:22px; font-weight:600; color:#68727f; opacity:${mark}">auto-model-fallback</div>
       </div>`
+    return `<div class="scene">${backdrop()}${camera(t, len, content)}</div>`
   }
 
   function sceneAt(f) {
