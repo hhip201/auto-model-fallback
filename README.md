@@ -208,6 +208,10 @@ The plugin ships a native OpenCode panel (SolidJS, bundled as
 - Filter chips, search, and a "show simulated" toggle
 - An event list with from → to models, reasons and timestamps
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/hhip201/auto-model-fallback/main/assets/panel.png" width="462" alt="Fallback history panel in the OpenCode desktop app: KPI cards, stacked activity chart, range tabs, filters and event list" />
+</p>
+
 Open it from the side panel tab, the `+` session panel menu, or the
 `open-history` command. The panel reads data through the
 `auto-model-fallback.history` RPC — the window process never touches the file
