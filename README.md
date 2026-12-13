@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="auto-model-fallback" width="100%" />
+<img src="https://raw.githubusercontent.com/hhip201/auto-model-fallback/main/assets/banner.svg" alt="auto-model-fallback" width="100%" />
 
 **Keep working when a free model runs out of quota, context or auth.**
 
