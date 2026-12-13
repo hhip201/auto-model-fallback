@@ -35,6 +35,10 @@
   const count = Number(params.get("count") ?? 1)
   const FPS = 24
 
+  // scene boundaries in frames (25.5s total)
+  const B = [0, 72, 230, 384, 504, 612]
+  const TOTAL = B[B.length - 1]
+
   const clamp01 = (v) => Math.max(0, Math.min(1, v))
   const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3)
   const easeInOut = (t) => {
@@ -55,8 +59,8 @@
     return `<div class="mono" style="position:absolute; left:50%; bottom:50px; transform:translateX(-50%); font-size:19px; color:#7d8794; opacity:${o}; white-space:nowrap;">${text}</div>`
   }
 
-  // ---------- scene 1: hook (0..72) ----------
-  function s1(t, len) {
+  // ---------- scene 1: hook ----------
+  function s1(t) {
     const eyebrow = fade(t, 4, 10)
     const title = prog(t, 10, 18)
     const tag = fade(t, 30, 14)
@@ -70,53 +74,52 @@
       </div>`
   }
 
-  // ---------- scene 2: automatic fallback (72..216) ----------
+  // ---------- scene 2: automatic fallback ----------
   function s2(t, len) {
     const head = fade(t, 6, 10)
     const cardIn = prog(t, 10, 16)
-    const p1 = typed("$ opencode", t, 26, 0.7)
-    const n2 = typed("flint-v1.1-free", t, 44, 0.55)
-    const w2 = typed("quota reached", t, 58, 0.6)
-    const n3 = typed("switch", t, 82, 0.6)
-    const a3 = fade(t, 92, 8)
-    const m3 = typed("subq-savant-1.4-free", t, 98, 0.5)
-    const n4 = typed("session resumed", t, 132, 0.5)
-    const showCaret = t < 44 || (t >= 82 && t < 98) || (t >= 132 && t < 152)
-    const hl = clamp01((t - 82) / 8) * (1 - clamp01((t - 120) / 12))
+    const p1 = typed("$ opencode", t, 20, 0.8)
+    const n2 = typed("flint-v1.1-free", t, 38, 0.7)
+    const w2 = typed("quota reached", t, 50, 0.7)
+    const n3 = typed("switch", t, 76, 0.8)
+    const a3 = fade(t, 86, 8)
+    const m3 = typed("subq-savant-1.4-free", t, 90, 0.8)
+    const n4 = typed("session resumed", t, 124, 1.0)
+    const showCaret = t < 38 || (t >= 76 && t < 90) || (t >= 124 && t < 140)
+    const hl = clamp01((t - 76) / 8) * (1 - clamp01((t - 112) / 12))
     return `
       <div class="scene">
         <div class="eyebrow mono" style="position:absolute; left:96px; top:80px; opacity:${head}">Automatic fallback</div>
         <div class="card" style="position:absolute; left:50%; top:190px; width:800px; transform:translateX(-50%) translateY(${(1-cardIn)*24}px); opacity:${cardIn}; box-shadow:0 30px 80px rgba(0,0,0,.45), 0 0 60px rgba(110,168,254,${0.20*hl});">
           <div class="bar"><div class="c"></div><div class="c"></div><div class="c"></div><span class="mono">opencode</span></div>
           <div class="mono" style="padding:30px 34px 36px; font-size:19px; line-height:2.15; white-space:nowrap;">
-            <div style="color:#7d8794;">${p1}${showCaret && t < 44 ? caret(t) : ""}</div>
+            <div style="color:#7d8794;">${p1}${showCaret && t < 38 ? caret(t) : ""}</div>
             ${n2 ? `<div style="display:flex; align-items:center; gap:12px;"><span class="dot amber"></span><span style="color:#c7cfda;">${n2}</span><span style="color:#fbbf24;">${w2}</span></div>` : ""}
             ${n3 ? `<div style="display:flex; align-items:center; gap:12px; margin-left:-12px; padding:0 12px; border-radius:8px; background:rgba(110,168,254,${0.10*hl});"><span class="dot blue"></span><span style="color:#6ea8fe;">${n3}</span><span style="color:#7d8794; opacity:${a3};">-&gt;</span><span style="color:#e6ebf2;">${m3}</span></div>` : ""}
             ${n4 ? `<div style="display:flex; align-items:center; gap:12px;"><span class="dot green"></span><span style="color:#9fb0c4;">${n4}</span></div>` : ""}
           </div>
         </div>
-        ${caption(t, "switches to the next free model", 24, 140)}
       </div>`
   }
 
-  // ---------- scene 3: context overflow + handoff (216..384) ----------
+  // ---------- scene 3: context overflow + handoff ----------
   function s3(t, len) {
     const head = fade(t, 6, 10)
-    const barIn = prog(t, 14, 14)
-    const fill = easeInOut(clamp01((t - 24) / 48))
+    const barIn = prog(t, 12, 14)
+    const fill = easeInOut(clamp01((t - 20) / 44))
     const pct = Math.round(fill * 100)
     const hue = fill < 0.6 ? "#6ea8fe" : fill < 0.9 ? "#fbbf24" : "#f87171"
-    const full = fade(t, 72, 8)
-    const flash = t > 72 ? 1 - clamp01((t - 72) / 18) : 0
-    const cardsIn = prog(t, 84, 14)
-    const arrow = prog(t, 98, 12)
-    const newTitle = fade(t, 110, 10)
+    const full = fade(t, 66, 8)
+    const flash = t > 66 ? 1 - clamp01((t - 66) / 18) : 0
+    const cardsIn = prog(t, 78, 14)
+    const arrow = prog(t, 92, 12)
+    const newTitle = fade(t, 102, 10)
     const chips = ["NOTES.md", "AGENTS.md", "git state", "transcript tail"]
     const chipsHTML = chips.map((c, i) => {
-      const o = prog(t, 124 + i * 8, 10)
+      const o = prog(t, 116 + i * 7, 10)
       return `<span class="chip mono" style="opacity:${o}; transform:translateY(${(1-o)*10}px)">${c}</span>`
     }).join("")
-    const perms = fade(t, 148, 10)
+    const perms = fade(t, 138, 10)
     return `
       <div class="scene">
         <div class="eyebrow mono" style="position:absolute; left:96px; top:80px; opacity:${head}">Context overflow</div>
@@ -147,11 +150,11 @@
 
         <div style="position:absolute; left:50%; top:492px; transform:translateX(-50%); display:flex; gap:12px;">${chipsHTML}</div>
         <div style="position:absolute; left:50%; top:560px; transform:translateX(-50%); font-size:16px; color:#59626e; opacity:${perms};" class="mono">permissions carried over</div>
-        ${caption(t, "a continuation session takes over", 88, 164)}
+        ${caption(t, "a continuation session takes over", 80, 150)}
       </div>`
   }
 
-  // ---------- scene 4: desktop panel (384..504) ----------
+  // ---------- scene 4: desktop panel ----------
   function s4(t, len) {
     const head = fade(t, 6, 10)
     const panel = prog(t, 12, 18)
@@ -174,46 +177,44 @@
         <div style="position:absolute; right:120px; top:100px; height:520px; opacity:${panel}; transform:translateX(${(1-panel)*30}px) scale(${zoom}); transform-origin:center; border-radius:14px; overflow:hidden; border:1px solid #232a34; box-shadow:0 0 0 1px rgba(110,168,254,${0.10 + 0.30*pulse}), 0 30px 80px rgba(0,0,0,.5);">
           <img src="panel.png" alt="" style="display:block; height:520px; width:auto;" />
         </div>
-        ${caption(t, "the panel keeps the full history", 24, 116)}
+        ${caption(t, "the panel keeps the full history", 24, 112)}
       </div>`
   }
 
-  // ---------- scene 5: CTA (504..576) ----------
+  // ---------- scene 5: CTA ----------
   function s5(t, len) {
-    const chip = typed("npm i -D opencode-auto-model-fallback", t, 8, 0.6)
-    const chipIn = fade(t, 6, 8)
-    const repo = fade(t, 38, 12)
-    const mark = fade(t, 50, 12)
+    const chipIn = fade(t, 4, 8)
+    const chip = typed("npm i -D opencode-auto-model-fallback", t, 8, 0.9)
+    const repo = fade(t, 56, 12)
+    const mark = fade(t, 68, 12)
     return `
       <div class="scene">
         <div style="position:absolute; left:50%; top:300px; transform:translateX(-50%); text-align:center;">
-          <div class="chip mono" style="font-size:24px; padding:16px 24px; opacity:${chipIn}"><span style="color:#6ea8fe; font-weight:700; margin-right:10px;">$</span>${chip}${t < 38 ? caret(t) : ""}</div>
+          <div class="chip mono" style="font-size:24px; padding:16px 24px; opacity:${chipIn}"><span style="color:#6ea8fe; font-weight:700; margin-right:10px;">$</span>${chip}${t < 56 ? caret(t) : ""}</div>
           <div class="mono" style="margin-top:26px; font-size:17px; color:#59626e; opacity:${repo}">github.com/hhip201/auto-model-fallback</div>
           <div style="margin-top:44px; font-size:22px; font-weight:600; color:#68727f; opacity:${mark}">auto-model-fallback</div>
         </div>
-        ${caption(t, "MIT - free - local-first", 26, 72)}
       </div>`
   }
 
   function sceneAt(f) {
-    if (f < 72) return s1(f, 72)
-    if (f < 216) return s2(f - 72, 144)
-    if (f < 384) return s3(f - 216, 168)
-    if (f < 504) return s4(f - 384, 120)
-    return s5(f - 504, 72)
+    if (f < B[1]) return s1(f)
+    if (f < B[2]) return s2(f - B[1], B[2] - B[1])
+    if (f < B[3]) return s3(f - B[2], B[3] - B[2])
+    if (f < B[4]) return s4(f - B[3], B[4] - B[3])
+    return s5(f - B[4], B[5] - B[4])
   }
 
   function envelope(f) {
-    // fade in at each scene start, fade out just before the next one
-    const starts = [0, 72, 216, 384, 504]
+    // 4-frame fade in/out: crisp cuts without an early fade
     let s = 0
-    let e = 576
-    for (const b of starts) {
+    let e = TOTAL
+    for (const b of B) {
       if (b <= f) s = b
       else { e = b; break }
     }
-    const inO = clamp01((f - s) / 6)
-    const outO = e >= 576 ? 1 : 1 - clamp01((f - (e - 6)) / 6)
+    const inO = clamp01((f - s) / 4)
+    const outO = e >= TOTAL ? 1 : 1 - clamp01((f - (e - 4)) / 4)
     return Math.min(inO, outO)
   }
 
